@@ -1,14 +1,24 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
-#include "inventory.h"
 
-#define FILE_NAME "../data/medicines.txt"
+#define FILE_NAME "medicines.txt"
 
-// ➕ Add Medicine
+struct Medicine {
+    int id;
+    char name[50];
+    int quantity;
+    char expiry[15];
+    char bin[10];
+};
+
 void addMedicine() {
     FILE *fp = fopen(FILE_NAME, "a");
+
+    if (fp == NULL) {
+        printf("Error opening file\n");
+        return;
+    }
 
     struct Medicine m;
 
@@ -32,31 +42,39 @@ void addMedicine() {
 
     fclose(fp);
 
-    printf("Medicine added successfully!\n");
+    printf("Medicine added successfully\n");
 }
 
-// 📋 View Medicines
 void viewMedicines() {
     FILE *fp = fopen(FILE_NAME, "r");
 
+    if (fp == NULL) {
+        printf("No data found\n");
+        return;
+    }
+
     struct Medicine m;
 
-    printf("\n--- Medicine List ---\n");
+    printf("\nMedicine List\n");
 
     while (fscanf(fp, "%d %s %d %s %s",
-                  &m.id, m.name, &m.quantity, m.expiry, m.bin) != EOF) {
+                  &m.id, m.name, &m.quantity, m.expiry, m.bin) == 5) {
 
-        printf("ID: %d | Name: %s | Qty: %d | Exp: %s | Bin: %s\n",
+        printf("ID: %d Name: %s Quantity: %d Expiry: %s Bin: %s\n",
                m.id, m.name, m.quantity, m.expiry, m.bin);
     }
 
     fclose(fp);
 }
 
-// 🔄 Update Stock
 void updateStock() {
     FILE *fp = fopen(FILE_NAME, "r");
-    FILE *temp = fopen("../data/temp.txt", "w");
+    FILE *temp = fopen("temp.txt", "w");
+
+    if (fp == NULL || temp == NULL) {
+        printf("Error opening file\n");
+        return;
+    }
 
     int id, newQty;
     struct Medicine m;
@@ -69,7 +87,7 @@ void updateStock() {
     scanf("%d", &newQty);
 
     while (fscanf(fp, "%d %s %d %s %s",
-                  &m.id, m.name, &m.quantity, m.expiry, m.bin) != EOF) {
+                  &m.id, m.name, &m.quantity, m.expiry, m.bin) == 5) {
 
         if (m.id == id) {
             m.quantity = newQty;
@@ -84,29 +102,75 @@ void updateStock() {
     fclose(temp);
 
     remove(FILE_NAME);
-    rename("../data/temp.txt", FILE_NAME);
+    rename("temp.txt", FILE_NAME);
 
     if (found)
-        printf("Stock updated successfully!\n");
+        printf("Stock updated successfully\n");
     else
-        printf("Medicine not found!\n");
+        printf("Medicine not found\n");
 }
 
-// ⚠️ Alerts (Low stock)
 void checkAlerts() {
     FILE *fp = fopen(FILE_NAME, "r");
 
-    struct Medicine m;
+    if (fp == NULL) {
+        printf("No data found\n");
+        return;
+    }
 
-    printf("\n--- Alerts ---\n");
+    struct Medicine m;
+    int found = 0;
+
+    printf("\nLow Stock Alerts\n");
 
     while (fscanf(fp, "%d %s %d %s %s",
-                  &m.id, m.name, &m.quantity, m.expiry, m.bin) != EOF) {
+                  &m.id, m.name, &m.quantity, m.expiry, m.bin) == 5) {
 
         if (m.quantity < 10) {
-            printf("LOW STOCK: %s (Qty: %d)\n", m.name, m.quantity);
+            printf("Low stock: %s Quantity: %d\n", m.name, m.quantity);
+            found = 1;
         }
     }
 
+    if (!found)
+        printf("No low stock medicines\n");
+
     fclose(fp);
+}
+
+int main() {
+    int choice;
+
+    while (1) {
+        printf("\nMedicine Inventory\n");
+        printf("1 Add Medicine\n");
+        printf("2 View Medicines\n");
+        printf("3 Update Stock\n");
+        printf("4 Check Alerts\n");
+        printf("5 Exit\n");
+
+        printf("Enter choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1:
+                addMedicine();
+                break;
+            case 2:
+                viewMedicines();
+                break;
+            case 3:
+                updateStock();
+                break;
+            case 4:
+                checkAlerts();
+                break;
+            case 5:
+                return 0;
+            default:
+                printf("Invalid choice\n");
+        }
+    }
+
+    return 0;
 }
