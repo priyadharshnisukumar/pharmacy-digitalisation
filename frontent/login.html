@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pharmacy Digitalisation | Practitioner Login</title>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+<script>
+tailwind.config = {
+    darkMode: "class",
+    theme: {
+        extend: {
+            colors: {
+                "primary": "#00478d",
+                "surface": "#f8f9fa"
+            }
+        }
+    }
+}
+</script>
+
+<style>
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f8f9fa;
+}
+.material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400;
+}
+.glass-panel {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(20px);
+}
+</style>
+
+</head>
+
+<body class="bg-surface text-on-surface min-h-screen flex items-center justify-center px-4">
+
+<!-- Background -->
+<div class="absolute inset-0 z-0">
+<div class="absolute top-[-10%] left-[-5%] w-[40%] h-[50%] bg-primary/5 rounded-full blur-[120px]"></div>
+<div class="absolute bottom-[-10%] right-[-5%] w-[40%] h-[50%] bg-secondary-container/20 rounded-full blur-[120px]"></div>
+</div>
+
+<!-- MAIN -->
+<main class="relative z-10 w-full max-w-[1200px] grid grid-cols-1 md:grid-cols-12 overflow-hidden md:shadow-[0_8px_48px_rgba(0,71,141,0.08)] md:rounded-xl">
+
+<!-- LEFT PANEL -->
+<div class="hidden md:flex md:col-span-7 bg-primary flex-col justify-between p-12 relative overflow-hidden">
+
+<div class="absolute inset-0 opacity-20 mix-blend-overlay">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA0QjuucScrLhoUXUUVRuk44IEMKG3pJU1UQ0ctC1dTHQK8wKO6-Y2LngeP_FyAKWxw0lpc_cdc-CqjQ-ZP-4OKIcvWVK8p_pBaGPnr6aHYKM7FjN2aVtEClnd7_so94GA_8r52f8OvB07aCNvIZ_xypZ0osaHn6JgjmG1ZwanEnub6Vm8GCgN7m1JsAUQJTGAVXJEuBOy3bMDu-tSbmP91t-0jQoJnQsN-qUCI08R-SExYRsRgC21yb4mtO9GstFNk4mHSXlbYd50c"/>
+</div>
+
+<div class="relative z-20 flex flex-col items-center justify-center h-full text-center">
+    <span class="material-symbols-outlined text-on-primary-container text-6xl mb-4">vaccines</span>
+    <span class="font-headline font-black text-4xl text-on-primary tracking-tight">
+        Pharmacy Digitalisation
+    </span>
+</div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="col-span-1 md:col-span-5 bg-surface-container-lowest p-8 md:p-16 flex flex-col justify-center items-center">
+
+<div class="w-full max-w-[340px]">
+
+<!-- MOBILE BRAND -->
+<div class="md:hidden flex flex-col items-center mb-10">
+<span class="material-symbols-outlined text-primary text-5xl mb-2">vaccines</span>
+<span class="font-headline font-black text-2xl text-primary tracking-tighter">Pharmacy Digitalisation</span>
+</div>
+
+<div class="mb-8 text-center md:text-left">
+<h2 class="font-headline font-bold text-2xl text-on-surface tracking-tight mb-2">Practitioner Login</h2>
+<p class="font-body text-sm text-on-surface-variant">Enter your clinical credentials to continue.</p>
+</div>
+
+<form class="space-y-5">
+
+<!-- USERNAME -->
+<div class="relative group">
+<label class="block text-[11px] font-bold uppercase tracking-widest text-on-surface-variant mb-1 ml-1">Username</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-lg group-focus-within:text-primary">person</span>
+<input class="w-full pl-12 pr-4 py-3.5 bg-surface-container-highest/50 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 focus:bg-white" placeholder="Enter practitioner ID" type="text"/>
+</div>
+</div>
+
+<!-- PASSWORD -->
+<div class="relative group">
+<label class="block text-[11px] font-bold uppercase tracking-widest text-on-surface-variant mb-1 ml-1">Password</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-lg group-focus-within:text-primary">lock</span>
+<input class="w-full pl-12 pr-4 py-3.5 bg-surface-container-highest/50 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 focus:bg-white" placeholder="••••••••" type="password"/>
+</div>
+</div>
+
+<!-- BUTTON -->
+<button class="w-full py-4 bg-primary text-white font-bold rounded-lg shadow-lg hover:bg-primary/90 hover:scale-[1.01] active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+<span>Authenticate Session</span>
+<span class="material-symbols-outlined text-lg">arrow_forward</span>
+</button>
+
+</form>
+
+<div class="mt-8 text-center">
+<p class="text-sm text-on-surface-variant">
+New user?
+<a class="text-primary font-bold hover:underline ml-1" href="#">Sign up</a>
+</p>
+</div>
+
+</div>
+</div>
+
+</main>
+
+</body>
+</html>

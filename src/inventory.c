@@ -10,6 +10,7 @@ struct Medicine {
     int quantity;
     char expiry[15];
     char bin[10];
+    float price;
 };
 
 void addMedicine() {
@@ -37,8 +38,11 @@ void addMedicine() {
     printf("Enter Bin Location: ");
     scanf("%s", m.bin);
 
-    fprintf(fp, "%d %s %d %s %s\n",
-            m.id, m.name, m.quantity, m.expiry, m.bin);
+    printf("Enter the price of the medicine: ");
+    scanf("%f", &m.price);
+
+    fprintf(fp, "%d %s %d %s %s %f\n",
+            m.id, m.name, m.quantity, m.expiry, m.bin, m.price);
 
     fclose(fp);
 
@@ -57,11 +61,11 @@ void viewMedicines() {
 
     printf("\nMedicine List\n");
 
-    while (fscanf(fp, "%d %s %d %s %s",
-                  &m.id, m.name, &m.quantity, m.expiry, m.bin) == 5) {
+    while (fscanf(fp, "%d %s %d %s %s %f",
+                  &m.id, m.name, &m.quantity, m.expiry, m.bin, &m.price) == 6) {
 
-        printf("ID: %d Name: %s Quantity: %d Expiry: %s Bin: %s\n",
-               m.id, m.name, m.quantity, m.expiry, m.bin);
+        printf("ID: %d Name: %s Quantity: %d Expiry: %s Bin: %s Price: %f\n",
+               m.id, m.name, m.quantity, m.expiry, m.bin, m.price);
     }
 
     fclose(fp);
@@ -86,16 +90,16 @@ void updateStock() {
     printf("Enter new quantity: ");
     scanf("%d", &newQty);
 
-    while (fscanf(fp, "%d %s %d %s %s",
-                  &m.id, m.name, &m.quantity, m.expiry, m.bin) == 5) {
+    while (fscanf(fp, "%d %s %d %s %s %f",
+                  &m.id, m.name, &m.quantity, m.expiry, m.bin, &m.price) == 6) {
 
         if (m.id == id) {
             m.quantity = newQty;
             found = 1;
         }
 
-        fprintf(temp, "%d %s %d %s %s\n",
-                m.id, m.name, m.quantity, m.expiry, m.bin);
+        fprintf(temp, "%d %s %d %s %s %f\n",
+                m.id, m.name, m.quantity, m.expiry, m.bin, m.price);
     }
 
     fclose(fp);
@@ -123,8 +127,8 @@ void checkAlerts() {
 
     printf("\nLow Stock Alerts\n");
 
-    while (fscanf(fp, "%d %s %d %s %s",
-                  &m.id, m.name, &m.quantity, m.expiry, m.bin) == 5) {
+    while (fscanf(fp, "%d %s %d %s %s %f",
+                  &m.id, m.name, &m.quantity, m.expiry, m.bin, &m.price) == 6) {
 
         if (m.quantity < 10) {
             printf("Low stock: %s Quantity: %d\n", m.name, m.quantity);

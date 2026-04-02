@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pharmacy Digitalisation - Add Medication</title>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+<script>
+tailwind.config = {
+    darkMode: "class",
+    theme: {
+        extend: {
+            colors: {
+                "inverse-primary": "#a9c7ff",
+                "surface-container": "#edeeef",
+                "secondary": "#4c616c",
+                "on-error": "#ffffff",
+                "on-tertiary-fixed-variant": "#793100",
+                "tertiary-fixed": "#ffdbcb",
+                "on-primary-fixed-variant": "#00468c",
+                "on-secondary-container": "#526772",
+                "on-tertiary-container": "#ffcfb9",
+                "secondary-fixed": "#cfe6f2",
+                "on-primary-fixed": "#001b3d",
+                "surface": "#f8f9fa",
+                "surface-bright": "#f8f9fa",
+                "primary-container": "#005eb8",
+                "on-tertiary-fixed": "#341100",
+                "secondary-container": "#cfe6f2",
+                "error-container": "#ffdad6",
+                "on-primary": "#ffffff",
+                "on-error-container": "#93000a",
+                "surface-tint": "#005db6",
+                "outline": "#727783",
+                "primary-fixed": "#d6e3ff",
+                "surface-container-low": "#f3f4f5",
+                "surface-container-lowest": "#ffffff",
+                "tertiary-fixed-dim": "#ffb691",
+                "tertiary-container": "#9f4300",
+                "inverse-surface": "#2e3132",
+                "error": "#ba1a1a",
+                "on-background": "#191c1d",
+                "surface-variant": "#e1e3e4",
+                "on-secondary-fixed-variant": "#354a53",
+                "surface-container-highest": "#e1e3e4",
+                "on-surface": "#191c1d",
+                "inverse-on-surface": "#f0f1f2",
+                "surface-dim": "#d9dadb",
+                "on-tertiary": "#ffffff",
+                "background": "#f8f9fa",
+                "on-primary-container": "#c8daff",
+                "surface-container-high": "#e7e8e9",
+                "on-surface-variant": "#424752",
+                "primary": "#00478d",
+                "secondary-fixed-dim": "#b4cad6",
+                "on-secondary-fixed": "#071e27",
+                "tertiary": "#793100",
+                "outline-variant": "#c2c6d4",
+                "on-secondary": "#ffffff",
+                "primary-fixed-dim": "#a9c7ff"
+            }
+        }
+    }
+}
+</script>
+
+<style>
+.material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400;
+    vertical-align: middle;
+}
+body {
+    min-height: 100vh;
+}
+</style>
+
+</head>
+
+<body class="bg-surface font-body text-on-surface antialiased">
+
+<!-- HEADER -->
+<header class="bg-[#f8f9fa] flex items-center justify-between px-6 h-16 w-full fixed top-0 z-10 opacity-50">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[#005EB8]">vaccines</span>
+<span class="font-['Public_Sans'] font-bold text-lg tracking-tight text-[#00478d]">Pharmacy Digitalisation</span>
+</div>
+</header>
+
+<!-- MAIN -->
+<main class="min-h-screen flex items-center justify-center p-4 md:p-8 bg-surface-container/60 backdrop-blur-sm pt-20">
+
+<!-- MODAL -->
+<div class="w-full max-w-lg bg-surface-container-lowest rounded-xl shadow-[0_8px_24px_rgba(0,71,141,0.06)] overflow-hidden">
+
+<!-- HEADER -->
+<div class="px-8 pt-8 pb-2">
+<h1 class="font-headline font-bold text-2xl text-primary tracking-tight">Add Medication</h1>
+</div>
+
+<!-- FORM -->
+<form class="px-8 pb-8 space-y-8">
+
+<!-- ID + NAME -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="md:col-span-1">
+<label class="block text-xs font-semibold text-primary uppercase tracking-widest mb-2 px-1">Medicine ID</label>
+<input class="w-full bg-surface-container-highest border-b-2 border-surface-variant focus:border-primary px-4 py-4 rounded-t-lg" placeholder="e.g. AMX-01" type="text"/>
+</div>
+
+<div class="md:col-span-2">
+<label class="block text-xs font-semibold text-primary uppercase tracking-widest mb-2 px-1">Name of the Medicine</label>
+<input class="w-full bg-surface-container-highest border-b-2 border-surface-variant focus:border-primary px-4 py-4 rounded-t-lg" placeholder="e.g. Amoxicillin 500mg" type="text"/>
+</div>
+</div>
+
+<!-- QTY + EXPIRY -->
+<div class="grid grid-cols-2 gap-6">
+<div>
+<label class="block text-xs font-semibold text-primary uppercase tracking-widest mb-2 px-1">Quantity</label>
+<input class="w-full bg-surface-container-highest border-b-2 border-surface-variant focus:border-primary px-4 py-4 rounded-t-lg" placeholder="0" type="number"/>
+</div>
+
+<div>
+<label class="block text-xs font-semibold text-primary uppercase tracking-widest mb-2 px-1">Expiry</label>
+<input class="w-full bg-surface-container-highest border-b-2 border-surface-variant focus:border-primary px-4 py-4 rounded-t-lg" type="date"/>
+</div>
+</div>
+
+<!-- BIN + PRICE -->
+<div class="grid grid-cols-2 gap-6">
+<div>
+<label class="block text-xs font-semibold text-primary uppercase tracking-widest mb-2 px-1">Bin</label>
+<input class="w-full bg-surface-container-highest border-b-2 border-surface-variant focus:border-primary px-4 py-4 rounded-t-lg" placeholder="e.g. A-102" type="text"/>
+</div>
+
+<div>
+<label class="block text-xs font-semibold text-primary uppercase tracking-widest mb-2 px-1">Price</label>
+<div class="relative">
+<span class="absolute left-4 top-4 text-on-surface-variant">$</span>
+<input class="w-full bg-surface-container-highest border-b-2 border-surface-variant focus:border-primary pl-8 pr-4 py-4 rounded-t-lg" placeholder="0.00" type="number"/>
+</div>
+</div>
+</div>
+
+<!-- BUTTONS -->
+<div class="pt-4 flex flex-col gap-3">
+<button class="w-full bg-gradient-to-r from-primary to-primary-container text-on-primary py-4 rounded-xl font-bold flex items-center justify-center gap-2">
+<span class="material-symbols-outlined">add</span>
+Add medicine to stock
+</button>
+
+<button class="w-full text-on-surface-variant py-4 rounded-xl font-bold hover:bg-surface-container/50">
+Cancel
+</button>
+</div>
+
+</form>
+
+</div>
+</main>
+
+</body>
+</html>

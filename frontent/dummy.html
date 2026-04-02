@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pharmacy Digitalisation | Inventory Management</title>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+<script>
+tailwind.config = {
+    darkMode: "class",
+    theme: {
+        extend: {
+            colors: {
+                "surface": "#f8f9fa",
+                "primary": "#00478d",
+                "surface-container-lowest": "#ffffff",
+                "surface-container-low": "#f3f4f5",
+                "surface-variant": "#e1e3e4",
+                "on-surface": "#191c1d",
+                "on-surface-variant": "#424752",
+                "tertiary": "#793100",
+                "tertiary-fixed": "#ffdbcb"
+            }
+        }
+    }
+}
+</script>
+
+<style>
+.material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400;
+}
+body {
+    background-color: #f8f9fa;
+}
+</style>
+</head>
+
+<body class="font-body text-on-surface">
+
+<!-- HEADER -->
+<header class="sticky top-0 z-50 bg-surface-container-lowest/80 backdrop-blur-md border-b border-surface-variant px-6 py-4 flex items-center justify-between">
+<div class="flex items-center gap-4">
+<div class="flex flex-col">
+<span class="text-[10px] font-bold uppercase tracking-widest text-primary leading-none mb-1">Pharmacy Dashboard</span>
+<h1 class="font-headline font-bold text-xl text-on-surface leading-none">Medicine Inventory</h1>
+</div>
+</div>
+</header>
+
+<!-- MAIN -->
+<main class="pb-32 p-6 md:p-8">
+
+<!-- GRID -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+
+<!-- CARD 1 -->
+<div class="bg-surface-container-lowest p-5 rounded-xl shadow-sm transition-all duration-200 hover:shadow-[0_8px_24px_rgba(0,71,141,0.06)] group">
+
+<h3 class="font-headline font-bold text-lg text-on-surface mb-6 leading-tight group-hover:text-primary transition-colors">
+Cold Act
+</h3>
+
+<div class="grid grid-cols-3 gap-2">
+<div class="flex flex-col">
+<span class="font-label text-[10px] uppercase tracking-wider text-on-surface-variant">Quantity</span>
+<span class="font-headline font-bold text-on-surface">111</span>
+</div>
+
+<div class="flex flex-col">
+<span class="font-label text-[10px] uppercase tracking-wider text-on-surface-variant">Expiry</span>
+<span class="font-headline font-bold text-on-surface">08/28</span>
+</div>
+
+<div class="flex flex-col">
+<span class="font-label text-[10px] uppercase tracking-wider text-on-surface-variant">Bin</span>
+<span class="font-headline font-bold text-on-surface">100</span>
+</div>
+</div>
+
+</div>
+
+<!-- CARD 2 -->
+<div class="bg-surface-container-lowest p-5 rounded-xl shadow-sm transition-all duration-200 hover:shadow-[0_8px_24px_rgba(0,71,141,0.06)] group">
+
+<h3 class="font-headline font-bold text-lg text-on-surface mb-6 leading-tight group-hover:text-primary transition-colors">
+Paracetamol
+</h3>
+
+<div class="grid grid-cols-3 gap-2">
+<div class="flex flex-col">
+<span class="font-label text-[10px] uppercase tracking-wider text-on-surface-variant">Quantity</span>
+<span class="font-headline font-bold text-on-surface">42</span>
+</div>
+
+<div class="flex flex-col">
+<span class="font-label text-[10px] uppercase tracking-wider text-on-surface-variant">Expiry</span>
+<span class="font-headline font-bold text-on-surface">12/27</span>
+</div>
+
+<div class="flex flex-col">
+<span class="font-label text-[10px] uppercase tracking-wider text-on-surface-variant">Bin</span>
+<span class="font-headline font-bold text-on-surface">102</span>
+</div>
+</div>
+
+</div>
+
+</div>
+</main>
+
+</body>
+</html>
