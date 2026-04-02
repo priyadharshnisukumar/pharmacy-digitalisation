@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ClinicalPrecision | Pharmacy Operations</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700;800;900&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "inverse-primary": "#a9c7ff",
+              "surface-container": "#edeeef",
+              "secondary": "#4c616c",
+              "on-error": "#ffffff",
+              "on-tertiary-fixed-variant": "#793100",
+              "tertiary-fixed": "#ffdbcb",
+              "on-primary-fixed-variant": "#00468c",
+              "on-secondary-container": "#526772",
+              "on-tertiary-container": "#ffcfb9",
+              "secondary-fixed": "#cfe6f2",
+              "on-primary-fixed": "#001b3d",
+              "surface": "#f8f9fa",
+              "surface-bright": "#f8f9fa",
+              "primary-container": "#005eb8",
+              "on-tertiary-fixed": "#341100",
+              "secondary-container": "#cfe6f2",
+              "error-container": "#ffdad6",
+              "on-primary": "#ffffff",
+              "on-error-container": "#93000a",
+              "surface-tint": "#005db6",
+              "outline": "#727783",
+              "primary-fixed": "#d6e3ff",
+              "surface-container-low": "#f3f4f5",
+              "surface-container-lowest": "#ffffff",
+              "tertiary-fixed-dim": "#ffb691",
+              "tertiary-container": "#9f4300",
+              "inverse-surface": "#2e3132",
+              "error": "#ba1a1a",
+              "on-background": "#191c1d",
+              "surface-variant": "#e1e3e4",
+              "on-secondary-fixed-variant": "#354a53",
+              "surface-container-highest": "#e1e3e4",
+              "on-surface": "#191c1d",
+              "inverse-on-surface": "#f0f1f2",
+              "surface-dim": "#d9dadb",
+              "on-tertiary": "#ffffff",
+              "background": "#f8f9fa",
+              "on-primary-container": "#c8daff",
+              "surface-container-high": "#e7e8e9",
+              "on-surface-variant": "#424752",
+              "primary": "#00478d",
+              "secondary-fixed-dim": "#b4cad6",
+              "on-secondary-fixed": "#071e27",
+              "tertiary": "#793100",
+              "outline-variant": "#c2c6d4",
+              "on-secondary": "#ffffff",
+              "primary-fixed-dim": "#a9c7ff"
+            },
+            fontFamily: {
+              "headline": ["Public Sans"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-surface font-body text-on-surface selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 flex items-center justify-between px-6 h-16 w-full bg-[#f8f9fa] dark:bg-[#191c1d] shadow-[0_8px_24px_rgba(0,71,141,0.06)]">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[#005EB8] dark:text-[#d0e4ff]" data-icon="vaccines">vaccines</span>
+<h1 class="text-xl font-bold text-[#00478d] dark:text-[#d0e4ff] tracking-tighter font-headline">ClinicalPrecision</h1>
+</div>
+<nav class="hidden md:flex items-center gap-8">
+<a class="font-headline font-bold text-lg tracking-tight text-[#00478d] dark:text-[#d0e4ff] border-b-2 border-[#00478d]" href="#">Dashboard</a>
+<a class="font-headline font-bold text-lg tracking-tight text-[#40484c] dark:text-[#c0c8cc] hover:bg-[#edeeef] dark:hover:bg-[#33383a] transition-colors p-2 rounded-lg" href="#">Inventory</a>
+<a class="font-headline font-bold text-lg tracking-tight text-[#40484c] dark:text-[#c0c8cc] hover:bg-[#edeeef] dark:hover:bg-[#33383a] transition-colors p-2 rounded-lg" href="#">Patients</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="p-2 rounded-full hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<div class="flex items-center gap-3 pl-4 border-l border-outline-variant/30">
+<div class="text-right hidden sm:block">
+<p class="text-sm font-semibold">Dr. Julian Vance</p>
+<p class="text-xs text-on-surface-variant">Chief Pharmacist</p>
+</div>
+<img alt="Pharmacist Profile" class="w-10 h-10 rounded-full object-cover" data-alt="professional portrait of a male pharmacist in a clean white medical coat with clinical background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBbJHsNCHA6CWobQk8uYN_WRf82Lpb_EyoLlvWmIllkkUe5lB5YxqtNCyBwf7XqJmuAnXeGy-BsjSbXjcVhls_Q7QhmXwhTONcGlSkZI50y92hn02ctnsla19tF4jOEDUn4hiBm5RL78c0jmhgh3vsZEHrp2QTk1ue8IxXny76lvSqJaLUOFJ_D8I0_G_b_Yw_FvV95nWjjv04tqm7ZuRqqztnZcMV0Nhir72p3NnN__CDkTVDj7tNLFmyJJoNFuzFAu8X-oePPp2sM"/>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-error transition-colors" data-icon="logout">logout</button>
+</div>
+</div>
+</header>
+<div class="flex pt-16 min-h-screen">
+<!-- NavigationDrawer (Hidden on mobile) -->
+<aside class="hidden lg:flex flex-col h-[calc(100vh-64px)] w-72 p-4 gap-2 bg-[#ffffff] dark:bg-[#111415] sticky top-16">
+<div class="mb-6 px-4">
+<h2 class="font-['Public_Sans'] font-black text-[#00478d] text-lg">Pharmacy Ops</h2>
+</div>
+<nav class="space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 bg-[#005EB8]/10 text-[#00478d] dark:text-[#d0e4ff] font-semibold rounded-lg transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-['Inter'] text-sm">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-[#40484c] dark:text-[#c0c8cc] hover:bg-[#f3f4f5] dark:hover:bg-[#222628] transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span class="font-['Inter'] text-sm">Inventory</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-[#40484c] dark:text-[#c0c8cc] hover:bg-[#f3f4f5] dark:hover:bg-[#222628] transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" data-icon="description">description</span>
+<span class="font-['Inter'] text-sm">Prescriptions</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-[#40484c] dark:text-[#c0c8cc] hover:bg-[#f3f4f5] dark:hover:bg-[#222628] transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span class="font-['Inter'] text-sm">Patients</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-[#40484c] dark:text-[#c0c8cc] hover:bg-[#f3f4f5] dark:hover:bg-[#222628] transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" data-icon="monitoring">monitoring</span>
+<span class="font-['Inter'] text-sm">Analytics</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-[#40484c] dark:text-[#c0c8cc] hover:bg-[#f3f4f5] dark:hover:bg-[#222628] transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-['Inter'] text-sm">Settings</span>
+</a>
+</nav>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 p-6 md:p-10 bg-surface">
+<!-- Header Section -->
+<section class="mb-10">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+<div>
+<h2 class="font-headline font-extrabold text-3xl tracking-tight text-on-surface mb-2">Welcome back, Dr. Vance</h2>
+<p class="text-on-surface-variant font-body max-w-lg">Quick access to essential pharmacy operations.</p>
+</div>
+<div class="flex gap-3">
+<div class="bg-surface-container-highest px-4 py-2 rounded-xl flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" data-icon="calendar_today">calendar_today</span>
+<div>
+<p class="text-[10px] uppercase tracking-wider font-bold text-on-surface-variant">System Date</p>
+<p class="text-sm font-bold">Oct 24, 2023</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Simplified Action Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+<!-- 1. Add Medicines -->
+<button class="bg-surface-container-lowest rounded-2xl p-8 shadow-sm flex flex-col items-center justify-center gap-4 transition-all hover:bg-surface-container-low group border border-outline-variant/10 text-center">
+<div class="bg-secondary-container p-4 rounded-full text-on-secondary-container group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-3xl" data-icon="add_circle">add_circle</span>
+</div>
+<div>
+<h4 class="font-headline font-bold text-xl mb-1">Add Medicines</h4>
+<p class="text-sm text-on-surface-variant">Register new stock entries</p>
+</div>
+</button>
+<!-- 2. View Medicines -->
+<button class="bg-surface-container-lowest rounded-2xl p-8 shadow-sm flex flex-col items-center justify-center gap-4 transition-all hover:bg-surface-container-low group border border-outline-variant/10 text-center">
+<div class="bg-primary-container p-4 rounded-full text-on-primary-container group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-3xl" data-icon="medication">medication</span>
+</div>
+<div>
+<h4 class="font-headline font-bold text-xl mb-1">View Medicines</h4>
+<p class="text-sm text-on-surface-variant">Browse digital pharmacopeia</p>
+</div>
+</button>
+<!-- 3. Update Stock -->
+<button class="bg-surface-container-lowest rounded-2xl p-8 shadow-sm flex flex-col items-center justify-center gap-4 transition-all hover:bg-surface-container-low group border border-outline-variant/10 text-center">
+<div class="bg-tertiary-fixed p-4 rounded-full text-on-tertiary-fixed-variant group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-3xl" data-icon="inventory">inventory</span>
+</div>
+<div>
+<h4 class="font-headline font-bold text-xl mb-1">Update Stock</h4>
+<p class="text-sm text-on-surface-variant">Adjust current inventory levels</p>
+</div>
+</button>
+<!-- 4. Generate Invoice -->
+<button class="bg-surface-container-lowest rounded-2xl p-8 shadow-sm flex flex-col items-center justify-center gap-4 transition-all hover:bg-surface-container-low group border border-outline-variant/10 text-center">
+<div class="bg-secondary-fixed p-4 rounded-full text-on-secondary-fixed-variant group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-3xl" data-icon="receipt_long">receipt_long</span>
+</div>
+<div>
+<h4 class="font-headline font-bold text-xl mb-1">Generate Invoice</h4>
+<p class="text-sm text-on-surface-variant">Create billing for patients</p>
+</div>
+</button>
+<!-- 5. Download Reports -->
+<button class="bg-surface-container-lowest rounded-2xl p-8 shadow-sm flex flex-col items-center justify-center gap-4 transition-all hover:bg-surface-container-low group border border-outline-variant/10 text-center">
+<div class="bg-outline-variant/20 p-4 rounded-full text-on-surface-variant group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-3xl" data-icon="download">download</span>
+</div>
+<div>
+<h4 class="font-headline font-bold text-xl mb-1">Download Reports</h4>
+<p class="text-sm text-on-surface-variant">Export operational analytics</p>
+</div>
+</button>
+<!-- 6. Check Alerts -->
+<button class="bg-error-container/20 rounded-2xl p-8 shadow-sm flex flex-col items-center justify-center gap-4 transition-all hover:bg-error-container/40 group border border-error/10 text-center">
+<div class="bg-error-container p-4 rounded-full text-error group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-3xl" data-icon="warning">warning</span>
+</div>
+<div>
+<h4 class="font-headline font-bold text-xl mb-1 text-on-error-container">Check Alerts</h4>
+<p class="text-sm text-on-error-container/70">Review urgent notifications</p>
+</div>
+</button>
+</div>
+</main>
+</div>
+<!-- BottomNavBar (Mobile) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-3 pb-safe bg-[#ffffff]/80 dark:bg-[#111415]/80 backdrop-blur-xl border-t border-[#00478d]/10 shadow-[0_-4px_12px_rgba(0,0,0,0.03)]">
+<a class="flex flex-col items-center justify-center bg-[#005EB8] text-white rounded-xl px-4 py-1 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-['Inter'] text-[11px] font-semibold uppercase tracking-wider">Dashboard</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#70787d] dark:text-[#8e9192] hover:text-[#005EB8] dark:hover:text-[#d0e4ff] active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="medication">medication</span>
+<span class="font-['Inter'] text-[11px] font-semibold uppercase tracking-wider">Scripts</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#70787d] dark:text-[#8e9192] hover:text-[#005EB8] dark:hover:text-[#d0e4ff] active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="package_2">package_2</span>
+<span class="font-['Inter'] text-[11px] font-semibold uppercase tracking-wider">Stock</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#70787d] dark:text-[#8e9192] hover:text-[#005EB8] dark:hover:text-[#d0e4ff] active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="font-['Inter'] text-[11px] font-semibold uppercase tracking-wider">Alerts</span>
+</a>
+</nav>
+</body></html>
