@@ -142,7 +142,32 @@ void checkAlerts() {
     fclose(fp);
 }
 
-int main() {
+int main(int argc, char *argv[]) {
+    if (argc > 1 && strcmp(argv[1], "add") == 0) {
+    struct Medicine m;
+
+    m.id = atoi(argv[2]);
+    strcpy(m.name, argv[3]);
+    m.quantity = atoi(argv[4]);
+    strcpy(m.expiry, argv[5]);
+    strcpy(m.bin, argv[6]);
+    m.price = atof(argv[7]);
+
+    FILE *fp = fopen(FILE_NAME, "a");
+
+    if (fp == NULL) {
+        printf("Error opening file\n");
+        return 1;
+    }
+
+    fprintf(fp, "%d %s %d %s %s %f\n",
+            m.id, m.name, m.quantity, m.expiry, m.bin, m.price);
+
+    fclose(fp);
+
+    printf("Medicine Added Successfully");
+    return 0;
+}
     int choice;
 
     while (1) {
