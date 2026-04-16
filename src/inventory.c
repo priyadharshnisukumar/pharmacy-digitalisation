@@ -11,102 +11,174 @@ struct Medicine {
     char expiry[15];
     char bin[10];
     float price;
+    struct Medicine *next;
 };
 
-void addMedicine() {
-    FILE *fp = fopen(FILE_NAME, "a");
+struct Medicine *head = NULL;
+
+struct CartItem {
+    int id;
+    char name[50];
+    char bin[10];
+    float price;
+    int qty;
+    struct CartItem *next;
+};
+
+struct CartItem *cartHead = NULL;
+
+// ================= LOAD FROM FILE =================
+void loadFromFile() {
+    FILE *fp = fopen(FILE_NAME, "r");
+
+    if (fp == NULL) return;
+
+    struct Medicine *temp, *newNode;
+
+    while (1) {
+        newNode = (struct Medicine*)malloc(sizeof(struct Medicine));
+
+        if (fscanf(fp, "%d %s %d %s %s %f",
+                   &newNode->id,
+                   newNode->name,
+                   &newNode->quantity,
+                   newNode->expiry,
+                   newNode->bin,
+                   &newNode->price) != 6) {
+            free(newNode);
+            break;
+        }
+
+        newNode->next = NULL;
+
+        if (head == NULL) {
+            head = newNode;
+        } else {
+            temp = head;
+            while (temp->next != NULL)
+                temp = temp->next;
+
+            temp->next = newNode;
+        }
+    }
+
+    fclose(fp);
+}
+
+
+// ================= SAVE TO FILE =================
+void saveToFile() {
+    FILE *fp = fopen(FILE_NAME, "w");
 
     if (fp == NULL) {
-        printf("Error opening file\n");
+        printf("Error saving file\n");
         return;
     }
 
-    struct Medicine m;
+    struct Medicine *temp = head;
 
-    printf("Enter ID: ");
-    scanf("%d", &m.id);
+    while (temp != NULL) {
+        fprintf(fp, "%d %s %d %s %s %f\n",
+                temp->id,
+                temp->name,
+                temp->quantity,
+                temp->expiry,
+                temp->bin,
+                temp->price);
 
-    printf("Enter Name: ");
-    scanf("%s", m.name);
-
-    printf("Enter Quantity: ");
-    scanf("%d", &m.quantity);
-
-    printf("Enter Expiry Date (YYYY-MM-DD): ");
-    scanf("%s", m.expiry);
-
-    printf("Enter Bin Location: ");
-    scanf("%s", m.bin);
-
-    printf("Enter the price of the medicine: ");
-    scanf("%f", &m.price);
-
-    fprintf(fp, "%d %s %d %s %s %f\n",
-            m.id, m.name, m.quantity, m.expiry, m.bin, m.price);
+        temp = temp->next;
+    }
 
     fclose(fp);
+}
+
+
+// ================= ADD =================
+void addMedicine() {
+    struct Medicine *newNode = (struct Medicine*)malloc(sizeof(struct Medicine));
+
+    printf("Enter ID: ");
+    scanf("%d", &newNode->id);
+
+    printf("Enter Name: ");
+    scanf("%s", newNode->name);
+
+    printf("Enter Quantity: ");
+    scanf("%d", &newNode->quantity);
+
+    printf("Enter Expiry: ");
+    scanf("%s", newNode->expiry);
+
+    printf("Enter Bin: ");
+    scanf("%s", newNode->bin);
+
+    printf("Enter Price: ");
+    scanf("%f", &newNode->price);
+
+    newNode->next = NULL;
+
+    if (head == NULL) {
+        head = newNode;
+    } else {
+        struct Medicine *temp = head;
+        while (temp->next != NULL)
+            temp = temp->next;
+
+        temp->next = newNode;
+    }
 
     printf("Medicine added successfully\n");
 }
 
-void viewMedicines() {
-    FILE *fp = fopen(FILE_NAME, "r");
 
-    if (fp == NULL) {
+
+
+// ================= VIEW =================
+void viewMedicines() {
+    struct Medicine *temp = head;
+
+    if (temp == NULL) {
         printf("No data found\n");
         return;
     }
 
-    struct Medicine m;
-
     printf("\nMedicine List\n");
 
-    while (fscanf(fp, "%d %s %d %s %s %f",
-                  &m.id, m.name, &m.quantity, m.expiry, m.bin, &m.price) == 6) {
-
+    while (temp != NULL) {
         printf("ID: %d Name: %s Quantity: %d Expiry: %s Bin: %s Price: %f\n",
-               m.id, m.name, m.quantity, m.expiry, m.bin, m.price);
-    }
+               temp->id,
+               temp->name,
+               temp->quantity,
+               temp->expiry,
+               temp->bin,
+               temp->price);
 
-    fclose(fp);
+        temp = temp->next;
+    }
 }
 
+
+// ================= UPDATE =================
 void updateStock() {
-    FILE *fp = fopen(FILE_NAME, "r");
-    FILE *temp = fopen("temp.txt", "w");
-
-    if (fp == NULL || temp == NULL) {
-        printf("Error opening file\n");
-        return;
-    }
-
     int id, newQty;
-    struct Medicine m;
     int found = 0;
 
-    printf("Enter Medicine ID to update: ");
+    printf("Enter Medicine ID: ");
     scanf("%d", &id);
 
-    printf("Enter new quantity: ");
+    printf("Enter New Quantity: ");
     scanf("%d", &newQty);
 
-    while (fscanf(fp, "%d %s %d %s %s %f",
-                  &m.id, m.name, &m.quantity, m.expiry, m.bin, &m.price) == 6) {
+    struct Medicine *temp = head;
 
-        if (m.id == id) {
-            m.quantity = newQty;
+    while (temp != NULL) {
+        if (temp->id == id) {
+            temp->quantity = newQty;
             found = 1;
+            break;
         }
-
-        fprintf(temp, "%d %s %d %s %s %f\n",
-                m.id, m.name, m.quantity, m.expiry, m.bin, m.price);
+        temp = temp->next;
     }
-
-    fclose(fp);
-    fclose(temp);
-
-    remove(FILE_NAME);
-    rename("temp.txt", FILE_NAME);
 
     if (found)
         printf("Stock updated successfully\n");
@@ -114,60 +186,245 @@ void updateStock() {
         printf("Medicine not found\n");
 }
 
+
+// ================= ALERT =================
 void checkAlerts() {
-    FILE *fp = fopen(FILE_NAME, "r");
-
-    if (fp == NULL) {
-        printf("No data found\n");
-        return;
-    }
-
-    struct Medicine m;
+    struct Medicine *temp = head;
     int found = 0;
 
     printf("\nLow Stock Alerts\n");
 
-    while (fscanf(fp, "%d %s %d %s %s %f",
-                  &m.id, m.name, &m.quantity, m.expiry, m.bin, &m.price) == 6) {
-
-        if (m.quantity < 10) {
-            printf("Low stock: %s Quantity: %d\n", m.name, m.quantity);
+    while (temp != NULL) {
+        if (temp->quantity < 10) {
+            printf("Low stock: %s Quantity: %d\n",
+                   temp->name,
+                   temp->quantity);
             found = 1;
         }
+        temp = temp->next;
     }
 
     if (!found)
         printf("No low stock medicines\n");
-
-    fclose(fp);
 }
 
-int main(int argc, char *argv[]) {
-    if (argc > 1 && strcmp(argv[1], "add") == 0) {
-    struct Medicine m;
 
-    m.id = atoi(argv[2]);
-    strcpy(m.name, argv[3]);
-    m.quantity = atoi(argv[4]);
-    strcpy(m.expiry, argv[5]);
-    strcpy(m.bin, argv[6]);
-    m.price = atof(argv[7]);
+// ================= ARGUMENT ADD =================
+void addFromArgs(char *argv[]) {
+    struct Medicine *newNode = (struct Medicine*)malloc(sizeof(struct Medicine));
 
-    FILE *fp = fopen(FILE_NAME, "a");
+    newNode->id = atoi(argv[2]);
+    strcpy(newNode->name, argv[3]);
+    newNode->quantity = atoi(argv[4]);
+    strcpy(newNode->expiry, argv[5]);
+    strcpy(newNode->bin, argv[6]);
+    newNode->price = atof(argv[7]);
 
-    if (fp == NULL) {
-        printf("Error opening file\n");
-        return 1;
+    newNode->next = NULL;
+
+    if (head == NULL) {
+        head = newNode;
+    } else {
+        struct Medicine *temp = head;
+        while (temp->next != NULL)
+            temp = temp->next;
+
+        temp->next = newNode;
     }
 
-    fprintf(fp, "%d %s %d %s %s %f\n",
-            m.id, m.name, m.quantity, m.expiry, m.bin, m.price);
+    saveToFile(); // persist immediately for Flask
+    printf("Medicine Added Successfully");
+}
+
+
+// ================= ARGUMENT UPDATE =================
+void updateFromArgs(char *argv[]) {
+    int id = atoi(argv[2]);
+    int newQty = atoi(argv[3]);
+
+    struct Medicine *temp = head;
+    int found = 0;
+
+    while (temp != NULL) {
+        if (temp->id == id) {
+            temp->quantity = newQty;
+            found = 1;
+            break;
+        }
+        temp = temp->next;
+    }
+
+    saveToFile(); // persist immediately for Flask
+
+    if (found)
+        printf("Stock Updated Successfully");
+    else
+        printf("Medicine Not Found");
+}
+
+//=============SEARCH MEDICINE=============
+void searchMedicine(char *query) {
+    struct Medicine *temp = head;
+
+    while (temp != NULL) {
+        if (strstr(temp->name, query) != NULL) {
+            printf("%d %s %d %s %s %f\n",
+                temp->id,
+                temp->name,
+                temp->quantity,
+                temp->expiry,
+                temp->bin,
+                temp->price);
+        }
+        temp = temp->next;
+    }
+}
+
+//=============ADD TO CART=================
+void addToCart(int id, int qty) {
+    struct Medicine *temp = head;
+
+    while (temp != NULL) {
+        if (temp->id == id) {
+
+            struct CartItem *newItem = malloc(sizeof(struct CartItem));
+
+            newItem->id = temp->id;
+            strcpy(newItem->name, temp->name);
+            strcpy(newItem->bin, temp->bin);
+            newItem->price = temp->price;
+            newItem->qty = qty;
+            newItem->next = cartHead;
+
+            cartHead = newItem;
+
+            printf("Added to cart\n");
+            return;
+        }
+        temp = temp->next;
+    }
+
+    printf("Medicine not found\n");
+}
+
+
+//===============CHANGE QUANTITY===========
+void changeQty(int id, int delta) {
+    struct CartItem *temp = cartHead;
+
+    while (temp != NULL) {
+        if (temp->id == id) {
+            temp->qty += delta;
+            if (temp->qty < 1) temp->qty = 1;
+            return;
+        }
+        temp = temp->next;
+    }
+}
+
+//========REMOVE ITEM=====================
+void removeItem(int id) {
+    struct CartItem *temp = cartHead;
+    struct CartItem *prev = NULL;
+
+    while (temp != NULL) {
+        if (temp->id == id) {
+            if (prev == NULL)
+                cartHead = temp->next;
+            else
+                prev->next = temp->next;
+
+            free(temp);
+            return;
+        }
+        prev = temp;
+        temp = temp->next;
+    }
+}
+
+//============CALCULATE BILL==============
+float calculateTotal(float *gst) {
+    struct CartItem *temp = cartHead;
+    float subtotal = 0;
+
+    while (temp != NULL) {
+        subtotal += temp->price * temp->qty;
+        temp = temp->next;
+    }
+
+    *gst = subtotal * 0.05;
+    return subtotal + *gst;
+}
+
+//==============GENERATE INVOICE===========
+void generateInvoice(char *patient, char *doctor, char *date) {
+    FILE *fp = fopen("invoice.txt", "w");
+
+    if (fp == NULL) {
+        printf("Error creating invoice file\n");
+        return;
+    }
+
+    struct CartItem *temp = cartHead;
+    float subtotal = 0, gst, total;
+
+    fprintf(fp, "===== INVOICE =====\n");
+    fprintf(fp, "Patient: %s\nDoctor: %s\nDate: %s\n\n", patient, doctor, date);
+
+    int i = 1;
+
+    while (temp != NULL) {
+        float amt = temp->price * temp->qty;
+        subtotal += amt;
+
+        fprintf(fp, "%d. %s | Qty: %d | Price: %.2f | Total: %.2f\n",
+                i++, temp->name, temp->qty, temp->price, amt);
+
+        temp = temp->next;
+    }
+
+    gst = subtotal * 0.05;
+    total = subtotal + gst;
+
+    fprintf(fp, "\nSubtotal: %.2f\n", subtotal);
+    fprintf(fp, "GST: %.2f\n", gst);
+    fprintf(fp, "Total: %.2f\n", total);
 
     fclose(fp);
 
-    printf("Medicine Added Successfully");
-    return 0;
+    printf("Invoice Generated Successfully");
 }
+
+// ================= MAIN =================
+int main(int argc, char *argv[]) {
+
+    loadFromFile();
+
+    // ===== Flask Mode =====
+    if (argc > 1) {
+
+        if (strcmp(argv[1], "add") == 0) {
+            addFromArgs(argv);
+            return 0;
+        }
+
+        else if (strcmp(argv[1], "update") == 0) {
+            updateFromArgs(argv);
+            return 0;
+        }
+
+        else if (strcmp(argv[1], "search") == 0) {
+        searchMedicine(argv[2]);
+        }
+        else if (strcmp(argv[1], "addcart") == 0) {
+            addToCart(atoi(argv[2]), atoi(argv[3]));
+        }
+        else if (strcmp(argv[1], "invoice") == 0) {
+            generateInvoice(argv[2], argv[3], argv[4]);
+        }
+        }
+
+    // ===== CLI Mode =====
     int choice;
 
     while (1) {
@@ -195,6 +452,7 @@ int main(int argc, char *argv[]) {
                 checkAlerts();
                 break;
             case 5:
+                saveToFile(); // SAVE ON EXIT
                 return 0;
             default:
                 printf("Invalid choice\n");

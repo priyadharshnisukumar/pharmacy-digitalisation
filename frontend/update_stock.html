@@ -121,17 +121,18 @@ body {
           Stock Reconciliation
         </h2>
 
-        <div class="space-y-8">
+        <form id="updateForm" class="space-y-8">
 
           <!-- Dropdown -->
           <div class="relative">
             <label class="block font-label text-sm font-semibold text-on-surface-variant mb-2">
               Select Medicine
             </label>
-            <button class="w-full flex items-center justify-between px-4 py-4 bg-surface-container-highest border-b-2 border-surface-variant text-left rounded-t-lg transition-all active:scale-[0.98]">
-              <span class="text-on-surface">Amoxicillin 500mg Capsules</span>
-              <span class="material-symbols-outlined text-outline">expand_more</span>
-            </button>
+            <select name="id" class="w-full px-4 py-4 bg-surface-container-highest border-b-2 border-surface-variant rounded-t-lg">
+              {% for med in medicines %}
+                <option value="{{ med.id }}">{{ med.name }}</option>
+              {% endfor %}
+            </select>
           </div>
 
           <!-- Input -->
@@ -140,23 +141,43 @@ body {
               <label class="block font-label text-sm font-semibold text-on-surface-variant mb-2">
                 Quantity Adjustment
               </label>
-              <input class="w-full px-4 py-4 bg-surface-container-highest border-b-2 border-surface-variant focus:border-primary focus:ring-0 rounded-t-lg font-headline font-bold text-xl text-primary text-center" type="number" value="50"/>
+              <input name="quantity" class="w-full px-4 py-4 bg-surface-container-highest border-b-2 border-surface-variant focus:border-primary focus:ring-0 rounded-t-lg font-headline font-bold text-xl text-primary text-center" type="number" value="50"/>
             </div>
           </div>
 
           <!-- Button -->
-          <button class="w-full py-4 bg-gradient-to-r from-primary to-primary-container text-white font-headline font-bold rounded-xl shadow-lg hover:shadow-xl transition-all active:scale-95 flex items-center justify-center gap-2">
+          <button type="submit" class="w-full py-4 bg-gradient-to-r from-primary to-primary-container text-white font-headline font-bold rounded-xl shadow-lg hover:shadow-xl transition-all active:scale-95 flex items-center justify-center gap-2">
             <span class="material-symbols-outlined">inventory_2</span>
             Update Warehouse Record
           </button>
-
-        </div>
+      </form>
       </section>
 
     </div>
   </div>
 
 </main>
+
+<script>
+document.getElementById("updateForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+
+    const response = await fetch("/update", {
+        method: "POST",
+        body: formData
+    });
+
+    const result = await response.text();
+
+    const msg = document.createElement("div");
+    msg.innerText = result;
+    msg.className = "text-green-600 text-center font-semibold mt-4";
+
+    this.appendChild(msg);
+});
+</script>
 
 </body>
 </html>
