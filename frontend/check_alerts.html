@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Pharmacy-digitalisation | Alerts</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "inverse-primary": "#a9c7ff",
+                        "surface-container": "#edeeef",
+                        "secondary": "#4c616c",
+                        "on-error": "#ffffff",
+                        "on-tertiary-fixed-variant": "#793100",
+                        "tertiary-fixed": "#ffdbcb",
+                        "on-primary-fixed-variant": "#00468c",
+                        "on-secondary-container": "#526772",
+                        "on-tertiary-container": "#ffcfb9",
+                        "secondary-fixed": "#cfe6f2",
+                        "on-primary-fixed": "#001b3d",
+                        "surface": "#f8f9fa",
+                        "surface-bright": "#f8f9fa",
+                        "primary-container": "#005eb8",
+                        "on-tertiary-fixed": "#341100",
+                        "secondary-container": "#cfe6f2",
+                        "error-container": "#ffdad6",
+                        "on-primary": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "surface-tint": "#005db6",
+                        "outline": "#727783",
+                        "primary-fixed": "#d6e3ff",
+                        "surface-container-low": "#f3f4f5",
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary-fixed-dim": "#ffb691",
+                        "tertiary-container": "#9f4300",
+                        "inverse-surface": "#2e3132",
+                        "error": "#ba1a1a",
+                        "on-background": "#191c1d",
+                        "surface-variant": "#e1e3e4",
+                        "on-secondary-fixed-variant": "#354a53",
+                        "surface-container-highest": "#e1e3e4",
+                        "on-surface": "#191c1d",
+                        "inverse-on-surface": "#f0f1f2",
+                        "surface-dim": "#d9dadb",
+                        "on-tertiary": "#ffffff",
+                        "background": "#f8f9fa",
+                        "on-primary-container": "#c8daff",
+                        "surface-container-high": "#e7e8e9",
+                        "on-surface-variant": "#424752",
+                        "primary": "#00478d",
+                        "secondary-fixed-dim": "#b4cad6",
+                        "on-secondary-fixed": "#071e27",
+                        "tertiary": "#793100",
+                        "outline-variant": "#c2c6d4",
+                        "on-secondary": "#ffffff",
+                        "primary-fixed-dim": "#a9c7ff"
+                    },
+                    fontFamily: {
+                        "headline": ["Public Sans"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+
+    <style>
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+</head>
+
+<body class="bg-surface font-body text-on-surface antialiased">
+
+<!-- TopAppBar -->
+<nav class="fixed top-0 w-full z-50 flex items-center justify-between px-6 h-16 w-full bg-[#f8f9fa] dark:bg-[#191c1d] shadow-[0_8px_24px_rgba(0,71,141,0.06)]">
+    <div class="flex items-center gap-3">
+        <span class="material-symbols-outlined text-[#005EB8] dark:text-[#d0e4ff]" data-icon="vaccines">vaccines</span>
+        <span class="text-xl font-bold text-[#00478d] dark:text-[#d0e4ff] tracking-tighter font-headline">
+            Pharmacy-digitalisation
+        </span>
+    </div>
+</nav>
+
+<main class="pt-24 pb-32 px-4 md:px-12 max-w-7xl mx-auto min-h-screen">
+
+    <!-- Dashboard Summary -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+
+        <div class="md:col-span-2 bg-surface-container-lowest p-8 rounded-xl shadow-[0_8px_24px_rgba(0,71,141,0.04)] relative overflow-hidden">
+            <div class="relative z-10">
+                <h1 class="font-headline font-black text-4xl text-primary tracking-tight mb-2">
+                    Pharmacy Operations
+                </h1>
+                <p class="text-on-surface-variant max-w-md">
+                    Critical attention required for 14 medication batches and 8 low-stock units across the main dispensary.
+                </p>
+            </div>
+            <div class="absolute right-0 bottom-0 opacity-10 p-4">
+                <span class="material-symbols-outlined text-9xl" data-icon="monitoring">monitoring</span>
+            </div>
+        </div>
+
+        <div class="bg-primary p-8 rounded-xl text-on-primary flex flex-col justify-between shadow-lg">
+            <div>
+                <span class="text-sm font-label uppercase tracking-widest opacity-80">Urgent Alerts</span>
+                <div class="text-5xl font-headline font-black mt-1">22</div>
+            </div>
+            <div class="flex items-center gap-2 text-sm">
+                <span class="material-symbols-outlined text-base" data-icon="warning">warning</span>
+                <span>System wide status: Action Required</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Alerts -->
+    <div class="flex flex-col gap-6">
+
+        <!-- Expiring Medicines -->
+        <section class="group">
+            <details class="bg-surface-container-low rounded-xl overflow-hidden transition-all duration-300" open>
+                <summary class="flex items-center justify-between p-6 cursor-pointer list-none hover:bg-surface-container">
+                    
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-error-container flex items-center justify-center">
+                            <span class="material-symbols-outlined text-error">event_busy</span>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-headline font-bold">Medicines about to expire</h2>
+                            <p class="text-sm text-on-surface-variant">Batch review required within 30 days</p>
+                        </div>
+                    </div>
+
+                    <span class="material-symbols-outlined transform group-open:rotate-180 transition-transform">expand_more</span>
+                </summary>
+
+                <div class="p-6 pt-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+                    <div class="bg-surface-container-lowest p-5 rounded-xl border-l-4 border-error shadow-sm">
+                        <span class="bg-error-container text-[10px] px-2 py-1 rounded-full">Expires in 4 days</span>
+                        <h3 class="font-bold text-lg mt-2">Amoxicillin 500mg</h3>
+                        <p class="font-bold">250 Units</p>
+                    </div>
+
+                    <div class="bg-surface-container-lowest p-5 rounded-xl border-l-4 border-error shadow-sm">
+                        <span class="bg-error-container text-[10px] px-2 py-1 rounded-full">Expires in 12 days</span>
+                        <h3 class="font-bold text-lg mt-2">Lisinopril 10mg</h3>
+                        <p class="font-bold">120 Units</p>
+                    </div>
+
+                </div>
+            </details>
+        </section>
+
+        <!-- Low Stock -->
+        <section class="group">
+            <details class="bg-surface-container-low rounded-xl overflow-hidden transition-all duration-300" open>
+                <summary class="flex items-center justify-between p-6 cursor-pointer list-none hover:bg-surface-container">
+                    
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-secondary-container flex items-center justify-center">
+                            <span class="material-symbols-outlined text-secondary">package_2</span>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-headline font-bold">Medicines low in stock</h2>
+                            <p class="text-sm text-on-surface-variant">Reorder suggested</p>
+                        </div>
+                    </div>
+
+                    <span class="material-symbols-outlined transform group-open:rotate-180">expand_more</span>
+                </summary>
+
+                <div class="p-6 pt-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+                    <div class="bg-surface-container-lowest p-5 rounded-xl border-l-4 border-primary">
+                        <span class="text-error text-xs">Critical: 15 Remaining</span>
+                        <h3 class="font-bold text-lg">Metformin 850mg</h3>
+                    </div>
+
+                    <div class="bg-surface-container-lowest p-5 rounded-xl border-l-4 border-primary-fixed">
+                        <span class="text-tertiary text-xs">Low: 42 Remaining</span>
+                        <h3 class="font-bold text-lg">Gabapentin 300mg</h3>
+                    </div>
+
+                </div>
+            </details>
+        </section>
+
+    </div>
+</main>
+</body>
+</html>

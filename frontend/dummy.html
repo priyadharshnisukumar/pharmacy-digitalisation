@@ -1,476 +1,168 @@
 <!DOCTYPE html>
+
 <html class="light" lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Pharmacy Digitalisation | Generate Invoice</title>
+<title>Pharmacy-digitalisation | Report Download Center</title>
 
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 
 <script>
 tailwind.config = {
   darkMode: "class",
-  theme: {
-    extend: {
-      colors: {
-        "inverse-primary": "#a9c7ff",
-        "surface-container": "#edeeef",
-        "secondary": "#4c616c",
-        "on-error": "#ffffff",
-        "tertiary-fixed": "#ffdbcb",
-        "on-primary-fixed-variant": "#00468c",
-        "secondary-fixed": "#cfe6f2",
-        "on-primary-fixed": "#001b3d",
-        "surface": "#f8f9fa",
-        "surface-bright": "#f8f9fa",
-        "primary-container": "#005eb8",
-        "secondary-container": "#cfe6f2",
-        "error-container": "#ffdad6",
-        "on-primary": "#ffffff",
-        "on-error-container": "#93000a",
-        "surface-tint": "#005db6",
-        "outline": "#727783",
-        "primary-fixed": "#d6e3ff",
-        "surface-container-low": "#f3f4f5",
-        "surface-container-lowest": "#ffffff",
-        "inverse-surface": "#2e3132",
-        "error": "#ba1a1a",
-        "on-background": "#191c1d",
-        "surface-variant": "#e1e3e4",
-        "surface-container-highest": "#e1e3e4",
-        "on-surface": "#191c1d",
-        "inverse-on-surface": "#f0f1f2",
-        "surface-dim": "#d9dadb",
-        "background": "#f8f9fa",
-        "on-primary-container": "#c8daff",
-        "surface-container-high": "#e7e8e9",
-        "on-surface-variant": "#424752",
-        "primary": "#00478d",
-        "secondary-fixed-dim": "#b4cad6",
-        "on-secondary-fixed": "#071e27",
-        "tertiary": "#793100",
-        "outline-variant": "#c2c6d4",
-        "on-secondary": "#ffffff",
-        "primary-fixed-dim": "#a9c7ff"
-      },
-      fontFamily: {
-        "headline": ["Public Sans"],
-        "body": ["Inter"],
-        "label": ["Inter"]
-      }
-    }
-  }
+  theme: { extend: {} }
 }
 </script>
 
 <style>
-  .material-symbols-outlined {
-    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-    vertical-align: middle;
-  }
-  body { min-height: max(884px, 100dvh); }
-
-  /* Search dropdown */
-  #searchDropdown { max-height: 260px; overflow-y: auto; }
-
-  /* Print styles */
-  @media print {
-    #invoiceBuilder { display: none !important; }
-    #printArea { display: block !important; }
-    header { display: none !important; }
-    body { background: white !important; }
-  }
-  #printArea { display: none; }
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;
+}
 </style>
+
 </head>
 
-<body class="bg-surface font-body text-on-surface">
+<body class="bg-surface text-on-surface font-body">
 
-<!-- ===== HEADER ===== -->
-<header class="bg-[#f8f9fa] shadow-[0_8px_24px_rgba(0,71,141,0.06)] fixed top-0 w-full z-50 flex items-center justify-between px-6 h-16">
+<!-- ================= HEADER ================= -->
+<header class="bg-[#f8f9fa] shadow fixed top-0 w-full z-50 flex items-center justify-between px-6 h-16">
   <div class="flex items-center gap-3">
-    <div class="flex items-center justify-center w-10 h-10 bg-primary-fixed rounded-xl text-primary">
+    <div class="bg-primary/10 p-2 rounded-xl text-primary">
       <span class="material-symbols-outlined">vaccines</span>
     </div>
-    <span class="text-xl font-bold text-[#00478d] tracking-tighter font-headline">
-      Pharmacy Digitalisation
-    </span>
+    <span class="font-bold text-lg text-[#00478d]">Pharmacy-digitalisation</span>
   </div>
-  <a href="/" class="flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary transition-colors">
-    <span class="material-symbols-outlined text-lg">arrow_back</span>
-    Dashboard
-  </a>
 </header>
 
-<!-- ===== MAIN ===== -->
-<main class="pt-20 min-h-screen bg-surface-container-low" id="invoiceBuilder">
-  <div class="w-full max-w-6xl mx-auto p-6 md:p-10 space-y-8">
+<!-- ================= MAIN ================= -->
+<main class="pt-24 pb-32 px-4 sm:px-6 max-w-7xl mx-auto">
 
-    <!-- Page Title -->
-    <div>
-      <h1 class="text-4xl font-black font-headline text-on-surface">Generate Invoice</h1>
-      <p class="text-on-surface-variant mt-1">Add medicines from prescription and create a billing invoice.</p>
-    </div>
+<div class="flex flex-col gap-10">
 
-    <!-- Patient Info Row -->
-    <div class="bg-surface-container-lowest rounded-xl shadow p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div>
-        <label class="block text-xs font-semibold text-primary uppercase tracking-widest mb-2">Patient Name</label>
-        <input id="patientName" type="text" placeholder="e.g. Ravi Kumar"
-          class="w-full bg-surface-container-highest border-b-2 border-surface-variant focus:border-primary px-4 py-3 rounded-t-lg outline-none transition-colors"/>
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-primary uppercase tracking-widest mb-2">Doctor Name</label>
-        <input id="doctorName" type="text" placeholder="e.g. Dr. Priya Sharma"
-          class="w-full bg-surface-container-highest border-b-2 border-surface-variant focus:border-primary px-4 py-3 rounded-t-lg outline-none transition-colors"/>
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-primary uppercase tracking-widest mb-2">Invoice Date</label>
-        <input id="invoiceDate" type="date"
-          class="w-full bg-surface-container-highest border-b-2 border-surface-variant focus:border-primary px-4 py-3 rounded-t-lg outline-none transition-colors"/>
-      </div>
-    </div>
-
-    <!-- Main Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-      <!-- LEFT: Medicine Search & Cart -->
-      <div class="lg:col-span-8 space-y-6">
-
-        <!-- Search Bar -->
-        <div class="bg-surface-container-lowest rounded-xl shadow p-6">
-          <h2 class="font-headline font-bold text-lg text-primary mb-4">Add from Prescription</h2>
-
-          <div class="relative">
-            <label class="block text-xs font-semibold text-on-surface-variant uppercase tracking-widest mb-2">Search Medicine</label>
-            <div class="relative">
-              <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline">search</span>
-              <input id="searchInput" type="text" placeholder="Type medicine name..."
-                class="w-full pl-12 pr-4 py-3 bg-surface-container-highest border-b-2 border-surface-variant focus:border-primary rounded-t-lg outline-none transition-colors"
-                autocomplete="off"/>
-            </div>
-
-            <!-- Dropdown Results -->
-            <div id="searchDropdown"
-              class="absolute left-0 right-0 bg-surface-container-lowest rounded-xl shadow-lg border border-outline-variant/20 z-20 hidden mt-1">
-              <!-- populated by JS -->
-            </div>
-          </div>
-
-          <!-- Qty input shown after selection -->
-          <div id="qtyRow" class="hidden mt-5 flex items-end gap-4">
-            <div class="flex-1">
-              <p class="text-xs font-semibold text-on-surface-variant uppercase tracking-widest mb-1">Selected</p>
-              <p id="selectedMedName" class="font-headline font-bold text-on-surface text-lg"></p>
-              <p id="selectedBin" class="text-sm text-primary mt-0.5"></p>
-            </div>
-            <div class="w-28">
-              <label class="block text-xs font-semibold text-on-surface-variant uppercase tracking-widest mb-2">Quantity</label>
-              <input id="qtyInput" type="number" min="1" value="1"
-                class="w-full bg-surface-container-highest border-b-2 border-surface-variant focus:border-primary px-4 py-3 rounded-t-lg outline-none text-center font-bold transition-colors"/>
-            </div>
-            <button id="addToCartBtn"
-              class="flex items-center gap-2 px-5 py-3 bg-primary text-white rounded-xl font-bold hover:bg-primary/90 active:scale-95 transition-all">
-              <span class="material-symbols-outlined text-lg">add_shopping_cart</span>
-              Add
-            </button>
-          </div>
-        </div>
-
-        <!-- Cart Table -->
-        <div class="bg-surface-container-lowest rounded-xl shadow overflow-hidden">
-          <div class="px-6 py-4 border-b border-outline-variant/20 flex items-center justify-between">
-            <h2 class="font-headline font-bold text-lg text-on-surface">Prescription Items</h2>
-            <span id="cartCount" class="text-xs font-bold bg-primary text-white px-2.5 py-1 rounded-full">0 items</span>
-          </div>
-
-          <!-- Empty state -->
-          <div id="emptyCart" class="flex flex-col items-center justify-center py-16 text-center">
-            <div class="w-16 h-16 rounded-full bg-surface-container-low flex items-center justify-center mb-4">
-              <span class="material-symbols-outlined text-3xl text-outline-variant">medical_services</span>
-            </div>
-            <p class="font-bold text-on-surface mb-1">No medicines added yet</p>
-            <p class="text-sm text-on-surface-variant">Search and add medicines from the prescription above.</p>
-          </div>
-
-          <!-- Cart rows -->
-          <div id="cartBody" class="divide-y divide-outline-variant/10 hidden">
-            <!-- rows populated by JS -->
-          </div>
-        </div>
-
-      </div>
-
-      <!-- RIGHT: Summary + Actions -->
-      <div class="lg:col-span-4 space-y-6">
-
-        <!-- Summary Card -->
-        <div class="bg-surface-container-lowest rounded-xl shadow overflow-hidden sticky top-24">
-          <div class="px-5 py-4 bg-primary text-white">
-            <p class="font-headline font-bold text-lg">Bill Summary</p>
-          </div>
-
-          <div class="p-6 space-y-3">
-            <div class="flex justify-between text-sm">
-              <span class="text-on-surface-variant">Subtotal</span>
-              <span class="font-semibold" id="subtotal">₹0.00</span>
-            </div>
-            <div class="flex justify-between text-sm">
-              <span class="text-on-surface-variant">GST (5%)</span>
-              <span class="font-semibold" id="gstAmt">₹0.00</span>
-            </div>
-            <div class="border-t border-outline-variant pt-3 flex justify-between items-end">
-              <div>
-                <span class="text-xs text-outline uppercase tracking-wider">Total</span>
-                <p class="text-3xl font-black text-primary" id="totalAmt">₹0.00</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Actions -->
-          <div class="px-6 pb-6 space-y-3">
-            <button onclick="generateInvoice()"
-              class="w-full flex items-center justify-center gap-2 py-3.5 bg-gradient-to-r from-primary to-primary-container text-white font-bold rounded-xl active:scale-95 transition-all">
-              <span class="material-symbols-outlined">receipt_long</span>
-              Generate Invoice
-            </button>
-            <button onclick="clearCart()"
-              class="w-full flex items-center justify-center gap-2 py-3 text-on-surface-variant font-bold rounded-xl hover:bg-surface-container/50 transition-all">
-              <span class="material-symbols-outlined text-lg">delete_sweep</span>
-              Clear All
-            </button>
-          </div>
-        </div>
-
-      </div>
-    </div>
+<!-- ================= TITLE ================= -->
+<div class="space-y-2">
+  <div class="flex items-center gap-2 text-primary font-semibold uppercase text-xs">
+    <span class="material-symbols-outlined text-sm">monitoring</span>
+    Reporting Hub
   </div>
-</main>
 
-<!-- ===== PRINT AREA ===== -->
-<div id="printArea" class="p-10 bg-white min-h-screen font-body text-[#191c1d]">
-  <div class="max-w-3xl mx-auto">
+  <h1 class="font-bold text-3xl sm:text-4xl lg:text-5xl">
+    Clinical Insights & Exports
+  </h1>
 
-    <!-- Invoice Header -->
-    <div class="flex justify-between items-start mb-8 pb-6 border-b-2 border-[#00478d]">
-      <div>
-        <div class="flex items-center gap-2 mb-1">
-          <span style="font-size:28px;" class="material-symbols-outlined text-[#00478d]">vaccines</span>
-          <h1 class="font-headline font-black text-2xl text-[#00478d]">Pharmacy Digitalisation</h1>
-        </div>
-        <p class="text-sm text-gray-500">Licensed Medical Pharmacy</p>
-      </div>
-      <div class="text-right">
-        <p class="font-bold text-lg text-[#00478d]">INVOICE</p>
-        <p class="text-sm text-gray-500" id="printInvoiceNo"></p>
-        <p class="text-sm text-gray-500" id="printDate"></p>
-      </div>
-    </div>
-
-    <!-- Patient & Doctor -->
-    <div class="grid grid-cols-2 gap-6 mb-8">
-      <div>
-        <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-1">Billed To</p>
-        <p class="font-bold text-[#191c1d] text-lg" id="printPatient"></p>
-      </div>
-      <div>
-        <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-1">Prescribed By</p>
-        <p class="font-bold text-[#191c1d] text-lg" id="printDoctor"></p>
-      </div>
-    </div>
-
-    <!-- Items Table -->
-    <table class="w-full mb-8 text-sm">
-      <thead>
-        <tr class="bg-[#00478d] text-white">
-          <th class="text-left px-4 py-3 font-semibold rounded-tl-lg">#</th>
-          <th class="text-left px-4 py-3 font-semibold">Medicine</th>
-          <th class="text-left px-4 py-3 font-semibold">Bin</th>
-          <th class="text-center px-4 py-3 font-semibold">Qty</th>
-          <th class="text-right px-4 py-3 font-semibold">Unit Price</th>
-          <th class="text-right px-4 py-3 font-semibold rounded-tr-lg">Amount</th>
-        </tr>
-      </thead>
-      <tbody id="printTableBody" class="divide-y divide-gray-100">
-        <!-- rows injected by JS -->
-      </tbody>
-    </table>
-
-    <!-- Totals -->
-    <div class="flex justify-end mb-10">
-      <div class="w-64 space-y-2 text-sm">
-        <div class="flex justify-between">
-          <span class="text-gray-500">Subtotal</span>
-          <span class="font-semibold" id="printSubtotal"></span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-gray-500">GST (5%)</span>
-          <span class="font-semibold" id="printGst"></span>
-        </div>
-        <div class="flex justify-between border-t-2 border-[#00478d] pt-2">
-          <span class="font-bold text-[#00478d]">Total</span>
-          <span class="font-black text-[#00478d] text-xl" id="printTotal"></span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Footer -->
-    <div class="border-t border-gray-200 pt-6 text-center text-xs text-gray-400">
-      <p>Thank you for your visit. Please take medicines as prescribed by your doctor.</p>
-      <p class="mt-1">This is a computer-generated invoice. No signature required.</p>
-    </div>
-
-  </div>
+  <p class="max-w-2xl text-sm sm:text-lg">
+    Generate comprehensive operational data including prescription volumes, stock variance, and patient adherence metrics.
+  </p>
 </div>
 
-<script>
-let selectedMed = null;
-let cart = [];
+<!-- ================= CARDS ================= -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
-// ================= SEARCH =================
-document.getElementById("searchInput").addEventListener("input", async function () {
-  const query = this.value;
+<!-- DAILY -->
+<form action="/download" method="POST">
+<div class="bg-white rounded-xl p-8 shadow flex flex-col justify-between">
 
-  if (!query) return;
+<div class="space-y-6">
+<div class="w-14 h-14 rounded-xl bg-blue-100 flex items-center justify-center">
+<span class="material-symbols-outlined text-3xl">today</span>
+</div>
 
-  const res = await fetch(`/search?name=${query}`);
-  const data = await res.text();
+<div>
+<h3 class="font-bold text-xl">Daily Summary</h3>
+<p class="text-sm">Real-time prescription logs and inventory data.</p>
+</div>
+</div>
 
-  const dropdown = document.getElementById("searchDropdown");
-  dropdown.innerHTML = "";
+<input type="hidden" name="type" value="daily">
 
-  if (!data.trim()) {
-    dropdown.innerHTML = `<div class="p-3 text-sm">No results</div>`;
-    dropdown.classList.remove("hidden");
-    return;
-  }
+<button class="mt-8 w-full py-3 rounded-xl bg-blue-600 text-white font-bold flex justify-center gap-2">
+<span>Download Today's Report</span>
+<span class="material-symbols-outlined">download</span>
+</button>
 
-  const lines = data.trim().split("\n");
+</div>
+</form>
 
-  lines.forEach(line => {
-    const [id, name, qty, expiry, bin, price] = line.split(" ");
+<!-- WEEKLY -->
+<form action="/download" method="POST">
+<div class="bg-white rounded-xl p-8 shadow flex flex-col justify-between">
 
-    const el = document.createElement("div");
-    el.className = "p-3 hover:bg-gray-100 cursor-pointer";
+<div class="space-y-6">
+<div class="w-14 h-14 rounded-xl bg-gray-200 flex items-center justify-center">
+<span class="material-symbols-outlined text-3xl">date_range</span>
+</div>
 
-    el.innerHTML = `
-      <p class="font-semibold">${name}</p>
-      <p class="text-xs text-gray-500">Stock: ${qty} | ₹${price}</p>
-    `;
+<div>
+<h3 class="font-bold text-xl">Weekly Trend</h3>
+<p class="text-sm">Aggregated performance and stock movement.</p>
+</div>
+</div>
 
-    el.onclick = () => {
-      selectedMed = { id, name, bin, price, qty };
-      document.getElementById("selectedMedName").textContent = name;
-      document.getElementById("selectedBin").textContent = "Bin: " + bin;
-      document.getElementById("qtyRow").classList.remove("hidden");
-      dropdown.classList.add("hidden");
-    };
+<input type="hidden" name="type" value="weekly">
 
-    dropdown.appendChild(el);
-  });
+<button class="mt-8 w-full py-3 rounded-xl bg-blue-600 text-white font-bold flex justify-center gap-2">
+<span>Download This Week's Report</span>
+<span class="material-symbols-outlined">download</span>
+</button>
 
-  dropdown.classList.remove("hidden");
-});
+</div>
+</form>
 
-// ================= ADD TO CART =================
-document.getElementById("addToCartBtn").onclick = async () => {
-  if (!selectedMed) return;
+<!-- MONTHLY -->
+<form action="/download" method="POST">
+<div class="bg-white rounded-xl p-8 shadow flex flex-col justify-between">
 
-  const qty = document.getElementById("qtyInput").value;
+<div class="space-y-6">
+<div class="w-14 h-14 rounded-xl bg-orange-200 flex items-center justify-center">
+<span class="material-symbols-outlined text-3xl">calendar_month</span>
+</div>
 
-  await fetch(`/addcart?id=${selectedMed.id}&qty=${qty}`);
+<div>
+<h3 class="font-bold text-xl">Monthly Audit</h3>
+<p class="text-sm">Full compliance and revenue reports.</p>
+</div>
+</div>
 
-  cart.push({
-    ...selectedMed,
-    qty: parseInt(qty)
-  });
+<input type="hidden" name="type" value="monthly">
 
-  renderCart();
-};
+<button class="mt-8 w-full py-3 rounded-xl bg-blue-600 text-white font-bold flex justify-center gap-2">
+<span>Download This Month's Report</span>
+<span class="material-symbols-outlined">download</span>
+</button>
 
-// ================= RENDER CART =================
-function renderCart() {
-  const cartBody = document.getElementById("cartBody");
-  const emptyCart = document.getElementById("emptyCart");
+</div>
+</form>
 
-  cartBody.innerHTML = "";
+</div>
 
-  if (cart.length === 0) {
-    emptyCart.classList.remove("hidden");
-    cartBody.classList.add("hidden");
-    return;
-  }
+<!-- ================= INVOICE SECTION ================= -->
+<div class="mt-12 bg-white p-6 rounded-xl shadow">
 
-  emptyCart.classList.add("hidden");
-  cartBody.classList.remove("hidden");
+<h2 class="text-2xl font-bold mb-4">Generate Invoice</h2>
 
-  let subtotal = 0;
+<form action="/generate_invoice" method="POST" class="flex flex-col sm:flex-row gap-4 flex-wrap">
 
-  cart.forEach((item, i) => {
-    const total = item.price * item.qty;
-    subtotal += total;
+<input type="text" name="medicine" placeholder="Medicine Name"
+class="border p-3 rounded-lg w-full sm:w-64" required>
 
-    const row = document.createElement("div");
-    row.className = "p-4 flex justify-between";
+<input type="number" name="quantity" placeholder="Quantity"
+class="border p-3 rounded-lg w-full sm:w-32" required>
 
-    row.innerHTML = `
-      <span>${item.name} (${item.qty})</span>
-      <span>₹${total.toFixed(2)}</span>
-    `;
+<button type="submit"
+class="bg-green-600 text-white px-6 py-3 rounded-lg font-bold w-full sm:w-auto">
+Add Item
+</button>
 
-    cartBody.appendChild(row);
-  });
+</form>
 
-  const gst = subtotal * 0.05;
-  const total = subtotal + gst;
+</div>
 
-  document.getElementById("subtotal").textContent = "₹" + subtotal.toFixed(2);
-  document.getElementById("gstAmt").textContent = "₹" + gst.toFixed(2);
-  document.getElementById("totalAmt").textContent = "₹" + total.toFixed(2);
-}
-
-// ================= GENERATE INVOICE =================
-function generateInvoice() {
-  if (!cart.length) {
-    alert("Please add at least one medicine.");
-    return;
-  }
-
-  const patient = document.getElementById("patientName").value;
-  const doctor  = document.getElementById("doctorName").value;
-  const date    = document.getElementById("invoiceDate").value;
-
-  const formData = new FormData();
-  formData.append("patient", patient);
-  formData.append("doctor", doctor);
-  formData.append("date", date);
-
-  formData.append("cart", JSON.stringify(cart));
-
-  fetch("/generate-invoice", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded"
-    },
-    body: new URLSearchParams({
-      patient: patient,
-      doctor: doctor,
-      date: date,
-      cart: JSON.stringify(cart)
-    })
-  })
-  .then(res => res.blob())
-  .then(blob => {
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "invoice.pdf";
-    a.click();
-  });
-}
-</script>
+</div>
+</main>
 
 </body>
 </html>

@@ -1,0 +1,11 @@
+----- INVOICE -----
+Patient: priya
+Doctor: krithu
+Date: 2026-04-20
+
+Paracetamol (20) x10 = 200.00
+Cold_Act (4) x11 = 132.00
+
+Subtotal: 332.00
+GST: 16.60
+Final: 348.60

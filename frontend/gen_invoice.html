@@ -162,7 +162,7 @@ tailwind.config = {
       class="w-full pl-12 pr-4 py-3 bg-surface-container-highest border-b-2 border-surface-variant focus:border-primary rounded-t-lg outline-none transition-colors"
       autocomplete="off"
     />
-
+    <input type="hidden" id="medId">
     <!-- ✅ DROPDOWN EXACTLY BELOW INPUT -->
     <div id="searchDropdown"
       class="absolute top-full left-0 right-0 bg-surface-container-lowest rounded-b-xl shadow-lg border border-outline-variant/20 z-20 hidden">
@@ -183,7 +183,7 @@ tailwind.config = {
               <input id="qtyInput" type="number" min="1" value="1"
                 class="w-full bg-surface-container-highest border-b-2 border-surface-variant focus:border-primary px-4 py-3 rounded-t-lg outline-none text-center font-bold transition-colors"/>
             </div>
-            <button id="addToCartBtn"
+            <button id="addToCartBtn" onclick="addToCart()"
               class="flex items-center gap-2 px-5 py-3 bg-primary text-white rounded-xl font-bold hover:bg-primary/90 active:scale-95 transition-all">
               <span class="material-symbols-outlined text-lg">add_shopping_cart</span>
               Add
@@ -240,20 +240,35 @@ tailwind.config = {
               </div>
             </div>
           </div>
+         <!-- Actions -->
+<div class="px-6 pb-6 space-y-3">
 
-          <!-- Actions -->
-          <div class="px-6 pb-6 space-y-3">
-            <button onclick="generateInvoice()"
-              class="w-full flex items-center justify-center gap-2 py-3.5 bg-gradient-to-r from-primary to-primary-container text-white font-bold rounded-xl active:scale-95 transition-all">
-              <span class="material-symbols-outlined">receipt_long</span>
-              Generate Invoice
-            </button>
-            <button onclick="clearCart()"
-              class="w-full flex items-center justify-center gap-2 py-3 text-on-surface-variant font-bold rounded-xl hover:bg-surface-container/50 transition-all">
-              <span class="material-symbols-outlined text-lg">delete_sweep</span>
-              Clear All
-            </button>
-          </div>
+  <!-- ✅ FORM WRAPPER ADDED -->
+  <form id="invoiceForm" action="/generate-invoice" method="POST">
+
+    <!-- Hidden fields for backend -->
+    <input type="hidden" name="patient" id="formPatient">
+    <input type="hidden" name="doctor" id="formDoctor">
+    <input type="hidden" name="date" id="formDate">
+    <input type="hidden" name="cart" id="formCart">
+
+    <button type="button"
+      onclick="submitInvoiceForm()"
+      class="w-full flex items-center justify-center gap-2 py-3.5 bg-gradient-to-r from-primary to-primary-container text-white font-bold rounded-xl active:scale-95 transition-all">
+      <span class="material-symbols-outlined">receipt_long</span>
+      Generate Invoice
+    </button>
+
+  </form>
+
+  <!-- ❌ KEEP THIS SAME -->
+  <button onclick="clearCart()"
+    class="w-full flex items-center justify-center gap-2 py-3 text-on-surface-variant font-bold rounded-xl hover:bg-surface-container/50 transition-all">
+    <span class="material-symbols-outlined text-lg">delete_sweep</span>
+    Clear All
+  </button>
+
+</div>
         </div>
 
       </div>
@@ -338,9 +353,6 @@ tailwind.config = {
 </div>
 
 <script>
-let selectedMed = null;
-let cart = [];
-
 // ================= SEARCH =================
 const searchInput = document.getElementById("searchInput");
 const dropdown = document.getElementById("searchDropdown");
@@ -378,15 +390,14 @@ searchInput.addEventListener("input", async function () {
     `;
 
     el.onclick = () => {
-      selectedMed = { id, name, bin, price: parseFloat(price), stock: qty };
-
       document.getElementById("selectedMedName").textContent = name;
       document.getElementById("selectedBin").textContent = "Bin: " + bin;
+      document.getElementById("medId").value = id;
 
       document.getElementById("qtyRow").classList.remove("hidden");
 
       dropdown.classList.add("hidden");
-      searchInput.value = ""; // clear after select
+      searchInput.value = "";
     };
 
     dropdown.appendChild(el);
@@ -395,33 +406,38 @@ searchInput.addEventListener("input", async function () {
   dropdown.classList.remove("hidden");
 });
 
-// close dropdown when clicking outside
+
+// ================= CLOSE DROPDOWN =================
 document.addEventListener("click", (e) => {
   if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
     dropdown.classList.add("hidden");
   }
 });
 
-// ================= ADD TO CART =================
-document.getElementById("addToCartBtn").onclick = async () => {
-  if (!selectedMed) return;
 
+// ================= ADD TO CART =================
+async function addToCart() {
+  const id = document.getElementById("medId").value;
   const qty = parseInt(document.getElementById("qtyInput").value);
 
-  if (qty <= 0) return;
+  if (!id || qty <= 0) {
+    alert("Invalid selection");
+    return;
+  }
 
-  await fetch(`/addcart?id=${selectedMed.id}&qty=${qty}`);
+  await fetch(`/addcart?id=${id}&qty=${qty}`);
 
-  cart.push({
-    ...selectedMed,
-    qty: qty
-  });
+  loadCart(); // 🔥 refresh UI
+}
 
-  renderCart();
-};
 
-// ================= RENDER CART =================
-function renderCart() {
+// ================= LOAD CART =================
+async function loadCart() {
+  const res = await fetch('/getcart');
+  const data = await res.json();
+
+  const cart = data.cart;
+
   const cartBody = document.getElementById("cartBody");
   const emptyCart = document.getElementById("emptyCart");
   const cartCount = document.getElementById("cartCount");
@@ -441,7 +457,7 @@ function renderCart() {
 
   let subtotal = 0;
 
-  cart.forEach((item, i) => {
+  cart.forEach(item => {
     const total = item.price * item.qty;
     subtotal += total;
 
@@ -461,7 +477,8 @@ function renderCart() {
   updateTotals(subtotal);
 }
 
-// ================= TOTAL CALC =================
+
+// ================= TOTAL =================
 function updateTotals(subtotal) {
   const gst = subtotal * 0.05;
   const total = subtotal + gst;
@@ -471,50 +488,35 @@ function updateTotals(subtotal) {
   document.getElementById("totalAmt").textContent = "₹" + total.toFixed(2);
 }
 
+
 // ================= CLEAR CART =================
-function clearCart() {
-  cart = [];
-  renderCart();
+async function clearCart() {
+  await fetch('/clearcart');
+  loadCart();
 }
 
+
 // ================= GENERATE INVOICE =================
-function generateInvoice() {
-  if (!cart.length) {
-    alert("Please add at least one medicine.");
+function submitInvoiceForm() {
+  const patient = document.getElementById("patientName").value.trim();
+  const doctor  = document.getElementById("doctorName").value.trim();
+  const date    = document.getElementById("invoiceDate").value;
+
+  if (!patient || !doctor || !date) {
+    alert("Fill all details");
     return;
   }
 
-  const patient = document.getElementById("patientName").value;
-  const doctor  = document.getElementById("doctorName").value;
-  const date    = document.getElementById("invoiceDate").value;
+  document.getElementById("formPatient").value = patient;
+  document.getElementById("formDoctor").value  = doctor;
+  document.getElementById("formDate").value    = date;
 
-  fetch("/generate-invoice", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded"
-    },
-    body: new URLSearchParams({
-      patient: patient,
-      doctor: doctor,
-      date: date,
-      cart: JSON.stringify(cart)
-    })
-  })
-  .then(res => {
-    if (!res.ok) throw new Error("Server error");
-    return res.blob();
-  })
-  .then(blob => {
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "invoice.pdf";
-    a.click();
-  })
-  .catch(() => {
-    alert("Invoice generation failed (check backend)");
-  });
+  document.getElementById("invoiceForm").submit();
 }
+
+
+// ================= AUTO LOAD =================
+window.onload = loadCart;
 </script>
 </body>
 </html>

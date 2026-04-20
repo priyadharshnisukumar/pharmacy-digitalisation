@@ -18,6 +18,11 @@ def home():
 def add_page():
     return render_template("add_medicines.html")
 
+# ================= GENERATE INVOICE PAGE =================
+@app.route('/gen-invoice')
+def gen_invoice_page():
+    return render_template("gen_invoice.html")
+
 
 @app.route('/add', methods=['POST'])
 def add_medicine():
@@ -99,12 +104,6 @@ def update_stock():
     return result.stdout
 
 
-# ================= GENERATE INVOICE (MAIN) =================
-
-@app.route('/gen-invoice')
-def gen_invoice_page():
-    return render_template("gen_invoice.html")
-
 @app.route('/generate-invoice', methods=['POST'])
 def generate_invoice():
 
@@ -112,18 +111,7 @@ def generate_invoice():
     doctor  = request.form['doctor']
     date    = request.form['date']
 
-    # Get cart from frontend
-    cart = json.loads(request.form['cart'])
-
-    # Send cart to C
-    for item in cart:
-        subprocess.run(
-            ["./inventory", "addcart", str(item['id']), str(item['qty'])],
-            capture_output=True,
-            text=True
-        )
-
-    # Generate invoice using C
+    # 🔥 Directly call C (cart already stored)
     subprocess.run(
         ["./inventory", "invoice", patient, doctor, date],
         capture_output=True,
@@ -170,30 +158,41 @@ def add_cart():
     id = request.args.get('id')
     qty = request.args.get('qty')
 
-    result = subprocess.run(
+    subprocess.run(
         ["./inventory", "addcart", id, qty],
         capture_output=True,
         text=True
     )
 
-    return result.stdout
+    return "OK"
 
+#===================clear-cart=============
 
-# ================= DIRECT INVOICE (OPTIONAL) =================
-@app.route('/invoice')
-def invoice():
-    patient = request.args.get('patient').replace(" ", "_")
-    doctor = request.args.get('doctor').replace(" ", "_")
-    date = request.args.get('date')
+@app.route('/clearcart')
+def clear_cart():
+    open("cart.txt", "w").close()
+    return "Cart cleared"
 
-    result = subprocess.run(
-        ["./inventory", "invoice", patient, doctor, date],
-        capture_output=True,
-        text=True
-    )
+@app.route('/getcart')
+def get_cart():
+    items = []
 
-    return result.stdout
+    try:
+        with open("cart.txt", "r") as f:
+            for line in f:
+                parts = line.strip().split()
+                if len(parts) == 5:
+                    items.append({
+                        "id": parts[0],
+                        "name": parts[1],
+                        "bin": parts[2],
+                        "price": float(parts[3]),
+                        "qty": int(parts[4])
+                    })
+    except:
+        pass
 
+    return {"cart": items}
 
 # ================= RUN =================
 if __name__ == "__main__":
