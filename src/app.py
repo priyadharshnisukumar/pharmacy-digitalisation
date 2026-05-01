@@ -1,4 +1,5 @@
 from flask import Flask, request, render_template, send_file
+from datetime import datetime, timedelta
 import subprocess
 from reportlab.platypus import SimpleDocTemplate, Paragraph
 from reportlab.lib.styles import getSampleStyleSheet
@@ -12,6 +13,11 @@ app = Flask(__name__, template_folder="../frontend")
 def home():
     return render_template("dashboard.html")
 
+# ================= DOWNLOAD REPORT PAGE =================
+@app.route('/download-reports')
+def download_reports_page():
+    return render_template("download_rep.html")
+
 
 # ================= ADD =================
 @app.route('/add-page')
@@ -22,6 +28,11 @@ def add_page():
 @app.route('/gen-invoice')
 def gen_invoice_page():
     return render_template("gen_invoice.html")
+
+#===============CHECK ALERTS==============
+@app.route('/check-alerts')
+def check_alerts_page():
+    return render_template("check_alerts.html")
 
 
 @app.route('/add', methods=['POST'])
@@ -151,6 +162,108 @@ def search():
 
     return result.stdout
 
+#==========DAILY REPORTS==================
+
+@app.route('/download/daily')
+def download_daily():
+
+    today = datetime.now().strftime("%Y-%m-%d")
+    total = 0
+
+    try:
+        with open("sales.txt") as f:
+            for line in f:
+                date, amount = line.strip().split()
+                if date == today:
+                    total += float(amount)
+    except:
+        pass
+
+    pdf_path = "daily_report.pdf"
+
+    doc = SimpleDocTemplate(pdf_path)
+    styles = getSampleStyleSheet()
+
+    elements = []
+    elements.append(Paragraph(f"Daily Sales Report - {today}", styles["Title"]))
+    elements.append(Paragraph(f"Total Sales: ₹{total}", styles["Normal"]))
+
+    doc.build(elements)
+
+    return send_file(pdf_path, as_attachment=True)
+
+#=================MONTHLY REPORT==============
+
+from datetime import datetime
+
+@app.route('/download/monthly')
+def download_monthly():
+
+    today = datetime.now()
+    total = 0
+
+    try:
+        with open("sales.txt") as f:
+            for line in f:
+                date_str, amount = line.strip().split()
+                date = datetime.strptime(date_str, "%Y-%m-%d")
+
+                # ✅ FIXED CONDITION
+                if date.year == today.year and date.month == today.month:
+                    total += float(amount)
+
+    except:
+        pass
+
+    pdf_path = "monthly_report.pdf"
+
+    from reportlab.platypus import SimpleDocTemplate, Paragraph
+    from reportlab.lib.styles import getSampleStyleSheet
+
+    doc = SimpleDocTemplate(pdf_path)
+    styles = getSampleStyleSheet()
+
+    elements = []
+    elements.append(Paragraph("Monthly Sales Report", styles["Title"]))
+    elements.append(Paragraph(f"Total Sales: ₹{total}", styles["Normal"]))
+
+    doc.build(elements)
+
+    return send_file(pdf_path, as_attachment=True)
+
+#=============WEEKLY REPORT===================
+
+@app.route('/download/weekly')
+def download_weekly():
+
+    today = datetime.now()
+    week_ago = today - timedelta(days=7)
+
+    total = 0
+
+    try:
+        with open("sales.txt") as f:
+            for line in f:
+                date_str, amount = line.strip().split()
+                date = datetime.strptime(date_str, "%Y-%m-%d")
+
+                if date >= week_ago:
+                    total += float(amount)
+    except:
+        pass
+
+    pdf_path = "weekly_report.pdf"
+
+    doc = SimpleDocTemplate(pdf_path)
+    styles = getSampleStyleSheet()
+
+    elements = []
+    elements.append(Paragraph("Weekly Sales Report", styles["Title"]))
+    elements.append(Paragraph(f"Total Sales: ₹{total}", styles["Normal"]))
+
+    doc.build(elements)
+
+    return send_file(pdf_path, as_attachment=True)
 
 # ================= ADD CART =================
 @app.route('/addcart')
@@ -193,6 +306,23 @@ def get_cart():
         pass
 
     return {"cart": items}
+
+#==========check-alerts==================
+
+@app.route('/alerts')
+def alerts():
+    result = subprocess.run(
+        ["./inventory", "alerts"],
+        capture_output=True,
+        text=True
+    )
+
+    try:
+        data = json.loads(result.stdout)
+    except:
+        data = {"expiry": [], "lowstock": []}
+
+    return data
 
 # ================= RUN =================
 if __name__ == "__main__":

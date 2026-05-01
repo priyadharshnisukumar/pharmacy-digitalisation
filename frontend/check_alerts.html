@@ -119,9 +119,6 @@
                 <h1 class="font-headline font-black text-4xl text-primary tracking-tight mb-2">
                     Pharmacy Operations
                 </h1>
-                <p class="text-on-surface-variant max-w-md">
-                    Critical attention required for 14 medication batches and 8 low-stock units across the main dispensary.
-                </p>
             </div>
             <div class="absolute right-0 bottom-0 opacity-10 p-4">
                 <span class="material-symbols-outlined text-9xl" data-icon="monitoring">monitoring</span>
@@ -131,7 +128,7 @@
         <div class="bg-primary p-8 rounded-xl text-on-primary flex flex-col justify-between shadow-lg">
             <div>
                 <span class="text-sm font-label uppercase tracking-widest opacity-80">Urgent Alerts</span>
-                <div class="text-5xl font-headline font-black mt-1">22</div>
+                <div id="alert-count" class="text-5xl font-headline font-black mt-1">0</div>
             </div>
             <div class="flex items-center gap-2 text-sm">
                 <span class="material-symbols-outlined text-base" data-icon="warning">warning</span>
@@ -162,20 +159,7 @@
                     <span class="material-symbols-outlined transform group-open:rotate-180 transition-transform">expand_more</span>
                 </summary>
 
-                <div class="p-6 pt-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-
-                    <div class="bg-surface-container-lowest p-5 rounded-xl border-l-4 border-error shadow-sm">
-                        <span class="bg-error-container text-[10px] px-2 py-1 rounded-full">Expires in 4 days</span>
-                        <h3 class="font-bold text-lg mt-2">Amoxicillin 500mg</h3>
-                        <p class="font-bold">250 Units</p>
-                    </div>
-
-                    <div class="bg-surface-container-lowest p-5 rounded-xl border-l-4 border-error shadow-sm">
-                        <span class="bg-error-container text-[10px] px-2 py-1 rounded-full">Expires in 12 days</span>
-                        <h3 class="font-bold text-lg mt-2">Lisinopril 10mg</h3>
-                        <p class="font-bold">120 Units</p>
-                    </div>
-
+                <div id="expiry-list" class="p-6 pt-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 </div>
             </details>
         </section>
@@ -198,23 +182,58 @@
                     <span class="material-symbols-outlined transform group-open:rotate-180">expand_more</span>
                 </summary>
 
-                <div class="p-6 pt-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-
-                    <div class="bg-surface-container-lowest p-5 rounded-xl border-l-4 border-primary">
-                        <span class="text-error text-xs">Critical: 15 Remaining</span>
-                        <h3 class="font-bold text-lg">Metformin 850mg</h3>
-                    </div>
-
-                    <div class="bg-surface-container-lowest p-5 rounded-xl border-l-4 border-primary-fixed">
-                        <span class="text-tertiary text-xs">Low: 42 Remaining</span>
-                        <h3 class="font-bold text-lg">Gabapentin 300mg</h3>
-                    </div>
-
+                <div id="lowstock-list" class="p-6 pt-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 </div>
             </details>
         </section>
 
     </div>
 </main>
+<script>
+async function loadAlerts() {
+    let res = await fetch('/alerts');
+    let data = await res.json();
+
+    let expiryDiv = document.getElementById("expiry-list");
+    let stockDiv = document.getElementById("lowstock-list");
+
+    expiryDiv.innerHTML = "";
+    stockDiv.innerHTML = "";
+
+    // EXPIRY
+    data.expiry.forEach(med => {
+        expiryDiv.innerHTML += `
+        <div class="bg-surface-container-lowest p-5 rounded-xl border-l-4 border-error shadow-sm">
+            <span class="bg-error-container text-[10px] px-2 py-1 rounded-full">
+                Expires on ${med.expiry}
+            </span>
+            <h3 class="font-bold text-lg mt-2">${med.name.replace("_"," ")}</h3>
+            <p class="font-bold">${med.qty} Units</p>
+        </div>`;
+    });
+
+    // LOW STOCK
+    data.lowstock.forEach(med => {
+        stockDiv.innerHTML += `
+        <div class="bg-surface-container-lowest p-5 rounded-xl border-l-4 border-primary">
+            <span class="text-error text-xs">
+                ${med.qty} Remaining
+            </span>
+            <h3 class="font-bold text-lg">${med.name.replace("_"," ")}</h3>
+        </div>`;
+    });
+}
+async function loadAlertCount() {
+    let res = await fetch('/alerts');
+    let data = await res.json();
+
+    let total = data.expiry.length + data.lowstock.length;
+    document.getElementById("alert-count").innerText = total;
+}
+
+loadAlertCount();
+
+loadAlerts();
+</script>
 </body>
 </html>

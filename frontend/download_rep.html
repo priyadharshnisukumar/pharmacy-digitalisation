@@ -115,10 +115,11 @@
 </div>
 <div class="space-y-2">
 <h3 class="font-headline font-bold text-2xl text-on-surface">Daily Summary</h3>
-<p class="text-on-surface-variant text-sm leading-relaxed">Real-time prescription logs, cold-chain temperature logs, and end-of-shift inventory reconciliations for {{DATA:DOCUMENT:DOCUMENT_1}}.</p>
+<p class="text-on-surface-variant text-sm leading-relaxed">Real-time prescription logs, cold-chain temperature logs, and end-of-shift inventory reconciliations for <span id="today-date"></span>.</p>
 </div>
 </div>
-<button class="mt-8 w-full py-4 px-6 rounded-xl bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold flex items-center justify-center gap-3 active:scale-95 transition-all">
+<button onclick="window.location.href='/download/daily'" 
+class="mt-8 w-full py-4 px-6 rounded-xl bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold flex items-center justify-center gap-3">
 <span>Download Today's Report</span>
 <span class="material-symbols-outlined" data-icon="download">download</span>
 </button>
@@ -134,7 +135,8 @@
 <p class="text-on-surface-variant text-sm leading-relaxed">Aggregated performance data, procurement cycle efficiency, and high-value stock movement for the current week period.</p>
 </div>
 </div>
-<button class="mt-8 w-full py-4 px-6 rounded-xl bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold flex items-center justify-center gap-3 active:scale-95 transition-all">
+<button onclick="window.location.href='/download/weekly'" 
+class="mt-8 w-full py-4 px-6 rounded-xl bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold flex items-center justify-center gap-3">
 <span>Download This Week's Report</span>
 <span class="material-symbols-outlined" data-icon="download">download</span>
 </button>
@@ -150,7 +152,8 @@
 <p class="text-on-surface-variant text-sm leading-relaxed">Complete clinical compliance audit, financial revenue mapping, and controlled substance reporting for regulatory submission.</p>
 </div>
 </div>
-<button class="mt-8 w-full py-4 px-6 rounded-xl bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold flex items-center justify-center gap-3 active:scale-95 transition-all">
+<button onclick="window.location.href='/download/monthly'" 
+class="mt-8 w-full py-4 px-6 rounded-xl bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold flex items-center justify-center gap-3">
 <span>Download This Month's Report</span>
 <span class="material-symbols-outlined" data-icon="download">download</span>
 </button>
@@ -159,4 +162,8 @@
 </main>
 <div class="fixed right-6 bottom-24 md:bottom-10 flex flex-col gap-4">
 </div>
+<script>
+document.getElementById("today-date").innerText =
+    new Date().toISOString().split('T')[0];
+</script>
 </body></html>

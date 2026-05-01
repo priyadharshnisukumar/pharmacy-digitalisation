@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #define FILE_NAME "medicines.txt"
 
@@ -130,6 +131,71 @@ struct Medicine* buildTree() {
     }
 
     return root;
+}
+
+//=============expiry==================
+
+int isExpiringSoon(char *expiry) {
+    struct tm exp = {0};
+    struct tm today_tm = {0};
+
+    time_t t = time(NULL);
+    today_tm = *localtime(&t);
+
+    // format: YYYY-MM-DD
+    sscanf(expiry, "%d-%d-%d",
+           &exp.tm_year, &exp.tm_mon, &exp.tm_mday);
+
+    exp.tm_year -= 1900;
+    exp.tm_mon -= 1;
+
+    time_t exp_time = mktime(&exp);
+    time_t today_time = mktime(&today_tm);
+
+    double diff_days = difftime(exp_time, today_time) / (60*60*24);
+
+    return (diff_days >= 0 && diff_days <= 30);
+}
+
+//=============get_alerts==============
+
+void getAlerts() {
+    struct Medicine *temp = head;
+
+    printf("{\"expiry\": [");
+
+    int first = 1;
+
+    while (temp) {
+        if (isExpiringSoon(temp->expiry)) {
+
+            if (!first) printf(",");
+            first = 0;
+
+            printf("{\"name\":\"%s\",\"qty\":%d,\"expiry\":\"%s\"}",
+                   temp->name, temp->quantity, temp->expiry);
+        }
+        temp = temp->next;
+    }
+
+    printf("],\"lowstock\":[");
+
+    temp = head;
+    first = 1;
+
+    while (temp) {
+        if (temp->quantity < 50) {
+
+            if (!first) printf(",");
+            first = 0;
+
+            printf("{\"name\":\"%s\",\"qty\":%d}",
+                   temp->name, temp->quantity);
+        }
+        temp = temp->next;
+    }
+
+    printf("]}");
 }
 
 //==============search=================
@@ -343,6 +409,18 @@ void generateInvoice(char *patient, char *doctor, char *date) {
             subtotal, gst, final);
 
     fclose(fp);
+    FILE *sales = fopen("sales.txt", "a");
+
+    time_t t = time(NULL);
+    struct tm tm = *localtime(&t);
+
+    fprintf(sales, "%04d-%02d-%02d %.2f\n",
+            tm.tm_year + 1900,
+            tm.tm_mon + 1,
+            tm.tm_mday,
+            final);
+
+    fclose(sales);
 
     saveToFile();   // update stock
     saveCart();     // persist cart
@@ -386,6 +464,11 @@ int main(int argc, char *argv[]) {
         loadCart();
         generateInvoice(argv[2], argv[3], argv[4]);
         return 0;
+    }
+
+    else if (strcmp(argv[1], "alerts") == 0) {
+    getAlerts();
+    return 0;
     }
 }
     return 0;
