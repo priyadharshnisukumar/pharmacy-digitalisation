@@ -1,3 +1,4 @@
+import os
 from flask import Flask, request, render_template, send_file
 from datetime import datetime, timedelta
 import subprocess
@@ -8,10 +9,54 @@ import json
 app = Flask(__name__, template_folder="../frontend")
 
 
+#=============dashboard=============
+@app.route('/dashboard')
+def dashboard():
+    return render_template("dashboard.html")
+
 # ================= HOME =================
 @app.route('/')
 def home():
-    return render_template("dashboard.html")
+    return render_template("login.html")
+
+#==============SIGN UP================
+@app.route('/signup-page')
+def signup_page():
+    return render_template("signup.html")
+
+@app.route('/signup', methods=['POST'])
+def signup():
+    username = request.form['username']
+    password = request.form['password']
+
+    with open("users.txt", "a") as f:
+        f.write(f"{username},{password}\n")
+
+    return render_template("login.html", message="Account created! Please login.")
+#============LOGIN=================
+from flask import redirect, url_for
+
+@app.route('/login', methods=['POST'])
+def login():
+    username = request.form['username']
+    password = request.form['password']
+
+    if not os.path.exists("users.txt"):
+        return "fail"
+
+    with open("users.txt", "r") as f:
+        for line in f:
+            parts = line.strip().split(",")
+
+            if len(parts) != 2:
+                continue
+
+            stored_user, stored_pass = parts
+
+            if username.strip() == stored_user.strip() and password.strip() == stored_pass.strip():
+                return "success"
+
+    return "fail"
 
 # ================= DOWNLOAD REPORT PAGE =================
 @app.route('/download-reports')

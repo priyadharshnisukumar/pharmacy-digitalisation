@@ -121,14 +121,14 @@ Join the next generation of clinical workflow management. Secure, precise, and b
 <p class="text-on-surface-variant text-sm">Fill in your professional credentials below</p>
 </div>
 
-<form class="space-y-6">
+<form action="/signup" method="POST" class="space-y-6">
 
 <!-- USERNAME -->
 <div class="relative group">
 <label class="block font-label text-xs font-semibold text-on-surface-variant mb-1 uppercase tracking-wider">Username</label>
 <div class="flex items-center">
 <span class="material-symbols-outlined absolute left-3 text-outline">badge</span>
-<input class="w-full pl-10 pr-4 py-3 bg-surface-container-highest border-b-2 border-surface-variant focus:border-primary outline-none transition-all duration-200 font-body text-on-surface rounded-t-lg placeholder:sharu_07" placeholder="e.g. j.doe_rx" type="text"/>
+<input name="username" required class="w-full pl-10 pr-4 py-3 bg-surface-container-highest border-b-2 border-surface-variant focus:border-primary outline-none transition-all duration-200 font-body text-on-surface rounded-t-lg placeholder:sharu_07" placeholder="username" type="text"/>
 </div>
 </div>
 
@@ -137,7 +137,7 @@ Join the next generation of clinical workflow management. Secure, precise, and b
 <label class="block font-label text-xs font-semibold text-on-surface-variant mb-1 uppercase tracking-wider">Password</label>
 <div class="flex items-center">
 <span class="material-symbols-outlined absolute left-3 text-outline" style="font-variation-settings: 'FILL' 1;">lock</span>
-<input class="w-full pl-10 pr-4 py-3 bg-surface-container-highest border-b-2 border-surface-variant focus:border-primary outline-none transition-all duration-200 font-body text-on-surface rounded-t-lg placeholder:text-outline/50" placeholder="••••••••" type="password"/>
+<input type="password" name="password" required class="w-full pl-10 pr-4 py-3 bg-surface-container-highest border-b-2 border-surface-variant focus:border-primary outline-none transition-all duration-200 font-body text-on-surface rounded-t-lg placeholder:text-outline/50" placeholder="••••••••" type="password"/>
 </div>
 </div>
 
@@ -159,7 +159,7 @@ I agree to the <a class="text-primary font-semibold hover:underline" href="#">Te
 </div>
 
 <!-- BUTTON -->
-<button class="w-full py-4 bg-gradient-to-r from-primary to-primary-container text-white font-headline font-bold rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/40 active:scale-[0.98] transition-all duration-150 flex items-center justify-center gap-2 group">
+<button type="submit" class="w-full py-4 bg-gradient-to-r from-primary to-primary-container text-white font-headline font-bold rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/40 active:scale-[0.98] transition-all duration-150 flex items-center justify-center gap-2 group">
 <span>Initialize Account</span>
 <span class="material-symbols-outlined text-xl group-hover:translate-x-1 transition-transform">arrow_forward</span>
 </button>
@@ -169,7 +169,7 @@ I agree to the <a class="text-primary font-semibold hover:underline" href="#">Te
 <div class="mt-10 text-center">
 <p class="text-sm text-on-surface-variant">
 Already have an account?
-<a class="text-primary font-bold hover:text-primary-container transition-colors" href="#">Sign In</a>
+<a class="text-primary font-bold hover:text-primary-container transition-colors" href="/">Sign In</a>
 </p>
 </div>
 
