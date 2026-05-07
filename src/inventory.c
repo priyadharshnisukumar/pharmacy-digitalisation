@@ -32,6 +32,42 @@ struct CartItem {
 
 struct CartItem *cartHead = NULL;
 
+// ================= LOGIN =================
+void loginUser(char *username, char *password) {
+
+    FILE *fp = fopen("users.txt", "r");
+
+    if (fp == NULL) {
+        printf("fail");
+        return;
+    }
+
+    char line[200];
+    char stored_user[100], stored_pass[100];
+
+    while (fgets(line, sizeof(line), fp)) {
+
+        // read format: username,password
+        if (sscanf(line, "%[^,],%s", stored_user, stored_pass) == 2) {
+
+            // remove newline if present
+            stored_pass[strcspn(stored_pass, "\n")] = 0;
+
+            if (strcmp(username, stored_user) == 0 &&
+                strcmp(password, stored_pass) == 0) {
+
+                printf("success");
+                fclose(fp);
+                return;
+            }
+        }
+    }
+
+    fclose(fp);
+    printf("fail");
+}
+
+
 // ================= LOAD FROM FILE =================
 void loadFromFile() {
     FILE *fp = fopen(FILE_NAME, "r");
@@ -363,7 +399,62 @@ void loadCart() {
     fclose(fp);
 }
 
+//=============getcartjson=================
 
+void getCartJSON() {
+
+    loadCart();
+
+    struct CartItem *temp = cartHead;
+
+    printf("{\"cart\":[");
+
+    int first = 1;
+    float subtotal = 0;
+
+    while (temp) {
+
+        if (!first)
+            printf(",");
+
+        first = 0;
+
+        float total = temp->price * temp->qty;
+        subtotal += total;
+
+        printf("{");
+        printf("\"id\":%d,", temp->id);
+        printf("\"name\":\"%s\",", temp->name);
+        printf("\"bin\":\"%s\",", temp->bin);
+        printf("\"price\":%.2f,", temp->price);
+        printf("\"qty\":%d,", temp->qty);
+        printf("\"total\":%.2f", total);
+        printf("}");
+
+        temp = temp->next;
+    }
+
+    float gst = subtotal * 0.05;
+    float final = subtotal + gst;
+
+    printf("],");
+    printf("\"subtotal\":%.2f,", subtotal);
+    printf("\"gst\":%.2f,", gst);
+    printf("\"final\":%.2f", final);
+    printf("}");
+}
+
+//==============clear-cart===============
+void clearCartFile() {
+
+    FILE *fp = fopen("cart.txt", "w");
+
+    if (fp != NULL) {
+        fclose(fp);
+    }
+
+    printf("Cart cleared");
+}
 
 //===============gen-invoice=============
 
@@ -469,6 +560,21 @@ int main(int argc, char *argv[]) {
     else if (strcmp(argv[1], "alerts") == 0) {
     getAlerts();
     return 0;
+    }
+
+    else if (strcmp(argv[1], "login") == 0) {
+    loginUser(argv[2], argv[3]);
+    return 0;
+    }
+
+    else if (strcmp(argv[1], "getcart") == 0) {
+    getCartJSON();
+    return 0;
+}
+
+    else if (strcmp(argv[1], "clearcart") == 0) {
+        clearCartFile();
+        return 0;
     }
 }
     return 0;

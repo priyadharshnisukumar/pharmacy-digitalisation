@@ -5,6 +5,7 @@ import subprocess
 from reportlab.platypus import SimpleDocTemplate, Paragraph
 from reportlab.lib.styles import getSampleStyleSheet
 import json
+from flask import redirect, url_for
 
 app = Flask(__name__, template_folder="../frontend")
 
@@ -34,29 +35,30 @@ def signup():
 
     return render_template("login.html", message="Account created! Please login.")
 #============LOGIN=================
-from flask import redirect, url_for
+
 
 @app.route('/login', methods=['POST'])
 def login():
     username = request.form['username']
     password = request.form['password']
 
-    if not os.path.exists("users.txt"):
+    try:
+        result = subprocess.run(
+            ["inventory.exe", "login", username, password],
+            capture_output=True,
+            text=True
+        )
+
+        output = result.stdout.strip()
+
+        if output == "success":
+            return "success"
+        else:
+            return "fail"
+
+    except Exception as e:
+        print(e)
         return "fail"
-
-    with open("users.txt", "r") as f:
-        for line in f:
-            parts = line.strip().split(",")
-
-            if len(parts) != 2:
-                continue
-
-            stored_user, stored_pass = parts
-
-            if username.strip() == stored_user.strip() and password.strip() == stored_pass.strip():
-                return "success"
-
-    return "fail"
 
 # ================= DOWNLOAD REPORT PAGE =================
 @app.route('/download-reports')
@@ -328,30 +330,25 @@ def add_cart():
 
 @app.route('/clearcart')
 def clear_cart():
-    open("cart.txt", "w").close()
-    return "Cart cleared"
+
+    result = subprocess.run(
+        ["inventory.exe", "clearcart"],
+        capture_output=True,
+        text=True
+    )
+
+    return result.stdout
 
 @app.route('/getcart')
 def get_cart():
-    items = []
 
-    try:
-        with open("cart.txt", "r") as f:
-            for line in f:
-                parts = line.strip().split()
-                if len(parts) == 5:
-                    items.append({
-                        "id": parts[0],
-                        "name": parts[1],
-                        "bin": parts[2],
-                        "price": float(parts[3]),
-                        "qty": int(parts[4])
-                    })
-    except:
-        pass
+    result = subprocess.run(
+        ["inventory.exe", "getcart"],
+        capture_output=True,
+        text=True
+    )
 
-    return {"cart": items}
-
+    return result.stdout
 #==========check-alerts==================
 
 @app.route('/alerts')

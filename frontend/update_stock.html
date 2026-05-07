@@ -122,18 +122,48 @@ body {
         </h2>
 
         <form id="updateForm" class="space-y-8">
+<!-- Search Medicine -->
+<div class="relative">
 
-          <!-- Dropdown -->
-          <div class="relative">
-            <label class="block font-label text-sm font-semibold text-on-surface-variant mb-2">
-              Select Medicine
-            </label>
-            <select name="id" class="w-full px-4 py-4 bg-surface-container-highest border-b-2 border-surface-variant rounded-t-lg">
-              {% for med in medicines %}
-                <option value="{{ med.id }}">{{ med.name }}</option>
-              {% endfor %}
-            </select>
-          </div>
+  <label class="block font-label text-sm font-semibold text-on-surface-variant mb-2">
+    Search Medicine
+  </label>
+
+  <!-- Search Input -->
+  <div class="relative">
+
+    <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline">
+      search
+    </span>
+
+    <input
+      id="searchInput"
+      type="text"
+      placeholder="Type medicine name..."
+      autocomplete="off"
+      class="w-full pl-12 pr-4 py-4 bg-surface-container-highest border-b-2 border-surface-variant rounded-t-lg outline-none focus:border-primary"
+    />
+
+    <!-- Hidden selected medicine id -->
+    <input type="hidden" name="id" id="selectedMedId">
+
+    <!-- Dropdown -->
+    <div
+      id="searchDropdown"
+      class="absolute top-full left-0 right-0 bg-white shadow-lg rounded-b-lg hidden z-20 max-h-60 overflow-y-auto border border-gray-200">
+    </div>
+
+  </div>
+
+  <!-- Selected medicine -->
+  <div id="selectedMedicine"
+       class="hidden mt-3 p-3 rounded-lg bg-blue-50 border border-blue-100">
+
+    <p class="font-semibold text-primary" id="selectedMedicineName"></p>
+
+  </div>
+
+</div>
 
           <!-- Input -->
           <div class="grid grid-cols-2 gap-4">
@@ -159,8 +189,111 @@ body {
 </main>
 
 <script>
-document.getElementById("updateForm").addEventListener("submit", async function(e) {
+
+// ================= SEARCH =================
+const searchInput =
+  document.getElementById("searchInput");
+
+const dropdown =
+  document.getElementById("searchDropdown");
+
+searchInput.addEventListener("input", async function () {
+
+  const query = this.value.trim();
+
+  if (!query) {
+    dropdown.classList.add("hidden");
+    return;
+  }
+
+  const res =
+    await fetch(`/search?name=${query}`);
+
+  const data = await res.text();
+
+  dropdown.innerHTML = "";
+
+  if (!data.trim()) {
+
+    dropdown.innerHTML = `
+      <div class="p-3 text-sm text-gray-500">
+        No medicines found
+      </div>
+    `;
+
+    dropdown.classList.remove("hidden");
+
+    return;
+  }
+
+  const lines = data.trim().split("\n");
+
+  lines.forEach(line => {
+
+    const [id, name, qty, expiry, bin, price] =
+      line.split(" ");
+
+    const el = document.createElement("div");
+
+    el.className =
+      "p-3 hover:bg-gray-100 cursor-pointer border-b";
+
+    el.innerHTML = `
+      <p class="font-semibold">${name}</p>
+
+      <p class="text-xs text-gray-500">
+        Stock: ${qty} | Bin: ${bin}
+      </p>
+    `;
+
+    el.onclick = () => {
+
+      document.getElementById("selectedMedId")
+        .value = id;
+
+      document.getElementById("selectedMedicineName")
+        .textContent = name;
+
+      document.getElementById("selectedMedicine")
+        .classList.remove("hidden");
+
+      searchInput.value = name;
+
+      dropdown.classList.add("hidden");
+    };
+
+    dropdown.appendChild(el);
+  });
+
+  dropdown.classList.remove("hidden");
+});
+
+
+// ================= CLOSE DROPDOWN =================
+document.addEventListener("click", (e) => {
+
+  if (
+    !searchInput.contains(e.target) &&
+    !dropdown.contains(e.target)
+  ) {
+    dropdown.classList.add("hidden");
+  }
+});
+
+
+// ================= UPDATE FORM =================
+document.getElementById("updateForm")
+.addEventListener("submit", async function(e) {
+
     e.preventDefault();
+
+    const medicineId =
+      document.getElementById("selectedMedId").value;
+
+    if (!medicineId) {
+        alert("Please select a medicine");
+        return;
+    }
 
     const formData = new FormData(this);
 
@@ -171,12 +304,25 @@ document.getElementById("updateForm").addEventListener("submit", async function(
 
     const result = await response.text();
 
+    // Remove old messages
+    const oldMsg =
+      document.getElementById("updateMessage");
+
+    if (oldMsg)
+        oldMsg.remove();
+
     const msg = document.createElement("div");
+
+    msg.id = "updateMessage";
+
     msg.innerText = result;
-    msg.className = "text-green-600 text-center font-semibold mt-4";
+
+    msg.className =
+      "text-green-600 text-center font-semibold mt-4";
 
     this.appendChild(msg);
 });
+
 </script>
 
 </body>

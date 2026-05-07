@@ -358,6 +358,7 @@ const searchInput = document.getElementById("searchInput");
 const dropdown = document.getElementById("searchDropdown");
 
 searchInput.addEventListener("input", async function () {
+
   const query = this.value.trim();
 
   if (!query) {
@@ -371,32 +372,49 @@ searchInput.addEventListener("input", async function () {
   dropdown.innerHTML = "";
 
   if (!data.trim()) {
-    dropdown.innerHTML = `<div class="p-3 text-sm">No results</div>`;
+
+    dropdown.innerHTML =
+      `<div class="p-3 text-sm">No results</div>`;
+
     dropdown.classList.remove("hidden");
+
     return;
   }
 
   const lines = data.trim().split("\n");
 
   lines.forEach(line => {
-    const [id, name, qty, expiry, bin, price] = line.split(" ");
+
+    const [id, name, qty, expiry, bin, price] =
+      line.split(" ");
 
     const el = document.createElement("div");
-    el.className = "p-3 hover:bg-gray-100 cursor-pointer";
+
+    el.className =
+      "p-3 hover:bg-gray-100 cursor-pointer";
 
     el.innerHTML = `
       <p class="font-semibold">${name}</p>
-      <p class="text-xs text-gray-500">Stock: ${qty} | ₹${price}</p>
+      <p class="text-xs text-gray-500">
+        Stock: ${qty} | ₹${price}
+      </p>
     `;
 
     el.onclick = () => {
-      document.getElementById("selectedMedName").textContent = name;
-      document.getElementById("selectedBin").textContent = "Bin: " + bin;
+
+      document.getElementById("selectedMedName")
+        .textContent = name;
+
+      document.getElementById("selectedBin")
+        .textContent = "Bin: " + bin;
+
       document.getElementById("medId").value = id;
 
-      document.getElementById("qtyRow").classList.remove("hidden");
+      document.getElementById("qtyRow")
+        .classList.remove("hidden");
 
       dropdown.classList.add("hidden");
+
       searchInput.value = "";
     };
 
@@ -409,7 +427,11 @@ searchInput.addEventListener("input", async function () {
 
 // ================= CLOSE DROPDOWN =================
 document.addEventListener("click", (e) => {
-  if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
+
+  if (
+    !searchInput.contains(e.target) &&
+    !dropdown.contains(e.target)
+  ) {
     dropdown.classList.add("hidden");
   }
 });
@@ -417,8 +439,12 @@ document.addEventListener("click", (e) => {
 
 // ================= ADD TO CART =================
 async function addToCart() {
-  const id = document.getElementById("medId").value;
-  const qty = parseInt(document.getElementById("qtyInput").value);
+
+  const id =
+    document.getElementById("medId").value;
+
+  const qty =
+    parseInt(document.getElementById("qtyInput").value);
 
   if (!id || qty <= 0) {
     alert("Invalid selection");
@@ -427,96 +453,142 @@ async function addToCart() {
 
   await fetch(`/addcart?id=${id}&qty=${qty}`);
 
-  loadCart(); // 🔥 refresh UI
+  loadCart();
 }
 
 
 // ================= LOAD CART =================
 async function loadCart() {
+
   const res = await fetch('/getcart');
+
   const data = await res.json();
 
   const cart = data.cart;
 
-  const cartBody = document.getElementById("cartBody");
-  const emptyCart = document.getElementById("emptyCart");
-  const cartCount = document.getElementById("cartCount");
+  const cartBody =
+    document.getElementById("cartBody");
+
+  const emptyCart =
+    document.getElementById("emptyCart");
+
+  const cartCount =
+    document.getElementById("cartCount");
 
   cartBody.innerHTML = "";
 
+  // ===== EMPTY CART =====
   if (cart.length === 0) {
+
     emptyCart.classList.remove("hidden");
+
     cartBody.classList.add("hidden");
+
     cartCount.textContent = "0 items";
-    updateTotals(0);
+
+    document.getElementById("subtotal")
+      .textContent = "₹0.00";
+
+    document.getElementById("gstAmt")
+      .textContent = "₹0.00";
+
+    document.getElementById("totalAmt")
+      .textContent = "₹0.00";
+
     return;
   }
 
+  // ===== SHOW CART =====
   emptyCart.classList.add("hidden");
+
   cartBody.classList.remove("hidden");
 
-  let subtotal = 0;
-
   cart.forEach(item => {
-    const total = item.price * item.qty;
-    subtotal += total;
 
     const row = document.createElement("div");
-    row.className = "p-4 flex justify-between";
+
+    row.className =
+      "p-4 flex justify-between";
 
     row.innerHTML = `
-      <span>${item.name} (${item.qty})</span>
-      <span>₹${total.toFixed(2)}</span>
+      <span>
+        ${item.name} (${item.qty})
+      </span>
+
+      <span>
+        ₹${item.total.toFixed(2)}
+      </span>
     `;
 
     cartBody.appendChild(row);
   });
 
-  cartCount.textContent = cart.length + " items";
+  // ===== TOTALS FROM C =====
+  cartCount.textContent =
+    cart.length + " items";
 
-  updateTotals(subtotal);
-}
+  document.getElementById("subtotal")
+    .textContent =
+      "₹" + data.subtotal.toFixed(2);
 
+  document.getElementById("gstAmt")
+    .textContent =
+      "₹" + data.gst.toFixed(2);
 
-// ================= TOTAL =================
-function updateTotals(subtotal) {
-  const gst = subtotal * 0.05;
-  const total = subtotal + gst;
-
-  document.getElementById("subtotal").textContent = "₹" + subtotal.toFixed(2);
-  document.getElementById("gstAmt").textContent = "₹" + gst.toFixed(2);
-  document.getElementById("totalAmt").textContent = "₹" + total.toFixed(2);
+  document.getElementById("totalAmt")
+    .textContent =
+      "₹" + data.final.toFixed(2);
 }
 
 
 // ================= CLEAR CART =================
 async function clearCart() {
+
   await fetch('/clearcart');
+
   loadCart();
 }
 
 
 // ================= GENERATE INVOICE =================
 function submitInvoiceForm() {
-  const patient = document.getElementById("patientName").value.trim();
-  const doctor  = document.getElementById("doctorName").value.trim();
-  const date    = document.getElementById("invoiceDate").value;
+
+  const patient =
+    document.getElementById("patientName")
+    .value.trim();
+
+  const doctor =
+    document.getElementById("doctorName")
+    .value.trim();
+
+  const date =
+    document.getElementById("invoiceDate")
+    .value;
 
   if (!patient || !doctor || !date) {
+
     alert("Fill all details");
+
     return;
   }
 
-  document.getElementById("formPatient").value = patient;
-  document.getElementById("formDoctor").value  = doctor;
-  document.getElementById("formDate").value    = date;
+  document.getElementById("formPatient")
+    .value = patient;
 
-  document.getElementById("invoiceForm").submit();
+  document.getElementById("formDoctor")
+    .value = doctor;
+
+  document.getElementById("formDate")
+    .value = date;
+
+  document.getElementById("invoiceForm")
+    .submit();
 }
 
 
 // ================= AUTO LOAD =================
 window.onload = loadCart;
+
 </script>
 </body>
 </html>
