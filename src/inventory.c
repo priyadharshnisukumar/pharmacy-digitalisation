@@ -460,33 +460,51 @@ void clearCartFile() {
 
 void generateInvoice(char *patient, char *doctor, char *date) {
 
+    
     FILE *fp = fopen("invoice.txt", "w");
 
     struct CartItem *temp = cartHead;
     float subtotal = 0;
 
-    fprintf(fp, "----- INVOICE -----\n");
-    fprintf(fp, "Patient: %s\nDoctor: %s\nDate: %s\n\n",
-            patient, doctor, date);
+    fprintf(fp, "====================================================\n");
+    fprintf(fp, "            PHARMACY-DIGITALISATION                 \n");
+    fprintf(fp, "====================================================\n\n");
+
+    fprintf(fp, "Patient Name : %s\n", patient);
+    fprintf(fp, "Doctor Name  : %s\n", doctor);
+    fprintf(fp, "Date         : %s\n", date);
+
+    fprintf(fp, "\n----------------------------------------------------\n");
+    fprintf(fp, "%-15s %-8s %-8s %-10s\n",
+            "Medicine", "Qty", "Price", "Total");
+    fprintf(fp, "----------------------------------------------------\n");
 
     while (temp) {
+
         float total = temp->price * temp->qty;
         subtotal += total;
 
-        fprintf(fp, "%s (%s) x%d = %.2f\n",
-                temp->name, temp->bin,
-                temp->qty, total);
+        fprintf(fp, "%-15s %-8d %-8.2f %-10.2f\n",
+                temp->name,
+                temp->qty,
+                temp->price,
+                total);
 
-        // 🔻 reduce stock
+        // Reduce stock
         struct Medicine *m = head;
+
         while (m) {
+
             if (m->id == temp->id) {
+
                 if (m->quantity >= temp->qty)
                     m->quantity -= temp->qty;
                 else
                     m->quantity = 0;
+
                 break;
             }
+
             m = m->next;
         }
 
@@ -496,22 +514,45 @@ void generateInvoice(char *patient, char *doctor, char *date) {
     float gst = subtotal * 0.05;
     float final = subtotal + gst;
 
-    fprintf(fp, "\nSubtotal: %.2f\nGST: %.2f\nFinal: %.2f\n",
-            subtotal, gst, final);
+    fprintf(fp, "----------------------------------------------------\n");
+
+    fprintf(fp, "%35s : %.2f\n", "Subtotal", subtotal);
+    fprintf(fp, "%35s : %.2f\n", "GST (5%%)", gst);
+    fprintf(fp, "%35s : %.2f\n", "Final Amount", final);
+
+    fprintf(fp, "\n====================================================\n");
+    fprintf(fp, "        Thank You for Visiting Our Pharmacy         \n");
+    fprintf(fp, "====================================================\n");
 
     fclose(fp);
+
+    // Save sales report
     FILE *sales = fopen("sales.txt", "a");
 
-    time_t t = time(NULL);
-    struct tm tm = *localtime(&t);
+time_t t = time(NULL);
+struct tm tm = *localtime(&t);
 
-    fprintf(sales, "%04d-%02d-%02d %.2f\n",
+temp = cartHead;
+
+while (temp) {
+
+    float total = temp->price * temp->qty;
+
+    fprintf(sales,
+            "%04d-%02d-%02d %s %d %.2f %.2f\n",
             tm.tm_year + 1900,
             tm.tm_mon + 1,
             tm.tm_mday,
-            final);
+            temp->name,
+            temp->qty,
+            temp->price,
+            total);
 
-    fclose(sales);
+    temp = temp->next;
+}
+
+fclose(sales);
+
 
     saveToFile();   // update stock
     saveCart();     // persist cart
@@ -519,6 +560,218 @@ void generateInvoice(char *patient, char *doctor, char *date) {
     printf("Invoice Generated");
 }
 
+//============daily-report================
+
+void generateDailyReport() {
+
+    FILE *fp = fopen("sales.txt", "r");
+    FILE *report = fopen("daily_report.txt", "w");
+
+    if (!fp || !report) {
+        printf("Error");
+        return;
+    }
+
+    time_t t = time(NULL);
+    struct tm tm = *localtime(&t);
+
+    char today[20];
+
+    sprintf(today, "%04d-%02d-%02d",
+            tm.tm_year + 1900,
+            tm.tm_mon + 1,
+            tm.tm_mday);
+
+    char date[20], name[50];
+    int qty;
+    float price, total;
+
+    float grandTotal = 0;
+
+    fprintf(report,
+    "=========== PHARMACY-DIGITALISATION ===========\n");
+
+    fprintf(report,
+    "                DAILY REPORT                   \n");
+
+    fprintf(report,
+    "Date : %s\n\n", today);
+
+    fprintf(report,
+    "%-15s %-10s %-10s %-10s\n",
+    "Medicine", "Qty", "Price", "Total");
+
+    fprintf(report,
+    "------------------------------------------------\n");
+
+    while (fscanf(fp, "%s %s %d %f %f",
+                  date, name, &qty, &price, &total) == 5) {
+
+        if (strcmp(date, today) == 0) {
+
+            fprintf(report,
+            "%-15s %-10d %-10.2f %-10.2f\n",
+            name, qty, price, total);
+
+            grandTotal += total;
+        }
+    }
+
+    fprintf(report,
+    "\nGrand Total : %.2f\n",
+    grandTotal);
+
+    fclose(fp);
+    fclose(report);
+
+    printf("Daily Report Generated");
+}
+
+//============weekly-report==============
+
+void generateWeeklyReport() {
+
+    FILE *fp = fopen("sales.txt", "r");
+    FILE *report = fopen("weekly_report.txt", "w");
+
+    if (!fp || !report) {
+        printf("Error");
+        return;
+    }
+
+    time_t t = time(NULL);
+    struct tm today = *localtime(&t);
+
+    char date[20], name[50];
+    int qty;
+    float price, total;
+
+    float grandTotal = 0;
+
+    fprintf(report,
+    "=========== PHARMACY-DIGITALISATION ===========\n");
+
+    fprintf(report,
+    "               WEEKLY REPORT                   \n\n");
+
+    fprintf(report,
+    "%-15s %-10s %-10s %-10s %-12s\n",
+    "Medicine", "Qty", "Price", "Total", "Date");
+
+    fprintf(report,
+    "----------------------------------------------------------\n");
+
+    while (fscanf(fp,
+              "%19s %49s %d %f %f",
+              date,
+              name,
+              &qty,
+              &price,
+              &total) == 5) {
+
+        int y, m, d;
+
+        sscanf(date, "%d-%d-%d", &y, &m, &d);
+
+        struct tm saleDate = {0};
+
+        saleDate.tm_year = y - 1900;
+        saleDate.tm_mon = m - 1;
+        saleDate.tm_mday = d;
+
+        time_t saleTime = mktime(&saleDate);
+
+        double diff =
+        difftime(t, saleTime) / (60 * 60 * 24);
+
+        if (diff >= 0 && diff <= 7) {
+
+            fprintf(report,
+            "%-15s %-10d %-10.2f %-10.2f %-12s\n",
+            name, qty, price, total, date);
+
+            grandTotal += total;
+        }
+    }
+
+    fprintf(report,
+    "\nGrand Total : %.2f\n",
+    grandTotal);
+
+    fclose(fp);
+    fclose(report);
+
+    printf("Weekly Report Generated");
+}
+
+//==========monthly-report================
+
+void generateMonthlyReport() {
+
+    FILE *fp = fopen("sales.txt", "r");
+    FILE *report = fopen("monthly_report.txt", "w");
+
+    if (!fp || !report) {
+        printf("Error");
+        return;
+    }
+
+    time_t t = time(NULL);
+    struct tm tm = *localtime(&t);
+
+    int currentMonth = tm.tm_mon + 1;
+    int currentYear = tm.tm_year + 1900;
+
+    char date[20], name[50];
+    int qty;
+    float price, total;
+
+    float grandTotal = 0;
+
+    fprintf(report,
+    "=========== PHARMACY-DIGITALISATION ===========\n");
+
+    fprintf(report,
+    "               MONTHLY REPORT                  \n\n");
+
+    fprintf(report,
+    "%-15s %-10s %-10s %-10s %-12s\n",
+    "Medicine", "Qty", "Price", "Total", "Date");
+
+    fprintf(report,
+    "----------------------------------------------------------\n");
+
+    while (fscanf(fp,
+              "%19s %49s %d %f %f",
+              date,
+              name,
+              &qty,
+              &price,
+              &total) == 5)
+        {
+        int y, m, d;
+
+        sscanf(date, "%d-%d-%d", &y, &m, &d);
+
+        if (m == currentMonth && y == currentYear) {
+
+            fprintf(report,
+            "%-15s %-10d %-10.2f %-10.2f %-12s\n",
+            name, qty, price, total, date);
+
+            grandTotal += total;
+        }
+    }
+
+    fprintf(report,
+    "\nGrand Total : %.2f\n",
+    grandTotal);
+
+    fclose(fp);
+    fclose(report);
+
+    printf("Monthly Report Generated");
+}
 
 
 // ================= MAIN =================
@@ -576,6 +829,21 @@ int main(int argc, char *argv[]) {
         clearCartFile();
         return 0;
     }
+
+    else if (strcmp(argv[1], "dailyreport") == 0) {
+    generateDailyReport();
+    return 0;
+}
+
+else if (strcmp(argv[1], "weeklyreport") == 0) {
+    generateWeeklyReport();
+    return 0;
+}
+
+else if (strcmp(argv[1], "monthlyreport") == 0) {
+    generateMonthlyReport();
+    return 0;
+}
 }
     return 0;
 }

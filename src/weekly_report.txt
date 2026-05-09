@@ -1,0 +1,9 @@
+=========== PHARMACY-DIGITALISATION ===========
+               WEEKLY REPORT                   
+
+Medicine        Qty        Price      Total      Date        
+----------------------------------------------------------
+Cold_Act        15         5.00       75.00      2026-05-09  
+Paracetamol     10         20.00      200.00     2026-05-09  
+
+Grand Total : 275.00

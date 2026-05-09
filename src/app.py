@@ -214,104 +214,34 @@ def search():
 @app.route('/download/daily')
 def download_daily():
 
-    today = datetime.now().strftime("%Y-%m-%d")
-    total = 0
+    subprocess.run(["inventory.exe", "dailyreport"])
 
-    try:
-        with open("sales.txt") as f:
-            for line in f:
-                date, amount = line.strip().split()
-                if date == today:
-                    total += float(amount)
-    except:
-        pass
-
-    pdf_path = "daily_report.pdf"
-
-    doc = SimpleDocTemplate(pdf_path)
-    styles = getSampleStyleSheet()
-
-    elements = []
-    elements.append(Paragraph(f"Daily Sales Report - {today}", styles["Title"]))
-    elements.append(Paragraph(f"Total Sales: ₹{total}", styles["Normal"]))
-
-    doc.build(elements)
-
-    return send_file(pdf_path, as_attachment=True)
-
-#=================MONTHLY REPORT==============
-
-from datetime import datetime
-
-@app.route('/download/monthly')
-def download_monthly():
-
-    today = datetime.now()
-    total = 0
-
-    try:
-        with open("sales.txt") as f:
-            for line in f:
-                date_str, amount = line.strip().split()
-                date = datetime.strptime(date_str, "%Y-%m-%d")
-
-                # ✅ FIXED CONDITION
-                if date.year == today.year and date.month == today.month:
-                    total += float(amount)
-
-    except:
-        pass
-
-    pdf_path = "monthly_report.pdf"
-
-    from reportlab.platypus import SimpleDocTemplate, Paragraph
-    from reportlab.lib.styles import getSampleStyleSheet
-
-    doc = SimpleDocTemplate(pdf_path)
-    styles = getSampleStyleSheet()
-
-    elements = []
-    elements.append(Paragraph("Monthly Sales Report", styles["Title"]))
-    elements.append(Paragraph(f"Total Sales: ₹{total}", styles["Normal"]))
-
-    doc.build(elements)
-
-    return send_file(pdf_path, as_attachment=True)
-
-#=============WEEKLY REPORT===================
+    return send_file(
+        "daily_report.txt",
+        as_attachment=True
+    )
+#=================WEEKLY REPORT==============
 
 @app.route('/download/weekly')
 def download_weekly():
 
-    today = datetime.now()
-    week_ago = today - timedelta(days=7)
+    subprocess.run(["inventory.exe", "weeklyreport"])
 
-    total = 0
+    return send_file(
+        "weekly_report.txt",
+        as_attachment=True
+    )
+#=============MONTHLY REPORT===================
 
-    try:
-        with open("sales.txt") as f:
-            for line in f:
-                date_str, amount = line.strip().split()
-                date = datetime.strptime(date_str, "%Y-%m-%d")
+@app.route('/download/monthly')
+def download_monthly():
 
-                if date >= week_ago:
-                    total += float(amount)
-    except:
-        pass
+    subprocess.run(["inventory.exe", "monthlyreport"])
 
-    pdf_path = "weekly_report.pdf"
-
-    doc = SimpleDocTemplate(pdf_path)
-    styles = getSampleStyleSheet()
-
-    elements = []
-    elements.append(Paragraph("Weekly Sales Report", styles["Title"]))
-    elements.append(Paragraph(f"Total Sales: ₹{total}", styles["Normal"]))
-
-    doc.build(elements)
-
-    return send_file(pdf_path, as_attachment=True)
-
+    return send_file(
+        "monthly_report.txt",
+        as_attachment=True
+    )
 # ================= ADD CART =================
 @app.route('/addcart')
 def add_cart():
