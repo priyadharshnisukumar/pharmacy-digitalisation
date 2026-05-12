@@ -2,19 +2,19 @@
             PHARMACY-DIGITALISATION                 
 ====================================================
 
-Patient Name : krithika
-Doctor Name  : priyadharshni
-Date         : 2026-05-09
+Patient Name : priya
+Doctor Name  : krithika
+Date         : 2026-05-12
 
 ----------------------------------------------------
 Medicine        Qty      Price    Total     
 ----------------------------------------------------
-Cold_Act        15       5.00     75.00     
-Paracetamol     10       20.00    200.00    
+Citrizin-200mg  1        7.00     7.00      
+Paracetamol     1        20.00    20.00     
 ----------------------------------------------------
-                           Subtotal : 275.00
-                          GST (5%%) : 13.75
-                       Final Amount : 288.75
+                           Subtotal : 27.00
+                          GST (5%%) : 1.35
+                       Final Amount : 28.35
 
 ====================================================
         Thank You for Visiting Our Pharmacy         

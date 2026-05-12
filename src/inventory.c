@@ -5,6 +5,8 @@
 
 #define FILE_NAME "medicines.txt"
 
+#define MAX_HEAP 200
+
 struct Medicine {
     int id;
     char name[50];
@@ -30,7 +32,30 @@ struct CartItem {
     struct CartItem *next;
 };
 
+struct ExpiryNode {
+
+    char name[50];
+
+    char expiry[15];
+
+    int quantity;
+};
+
+struct StockNode {
+
+    char name[50];
+
+    int quantity;
+};
+
 struct CartItem *cartHead = NULL;
+struct ExpiryNode heap[MAX_HEAP];
+
+int heapSize = 0;
+
+struct StockNode stockHeap[MAX_HEAP];
+
+int stockHeapSize = 0;
 
 // ================= LOGIN =================
 void loginUser(char *username, char *password) {
@@ -133,6 +158,9 @@ void saveToFile() {
     fclose(fp);
 }
 
+//========BST=======================
+
+
 struct Medicine* insertBST(struct Medicine *root, struct Medicine *newNode) {
     if (root == NULL)
         return newNode;
@@ -171,6 +199,50 @@ struct Medicine* buildTree() {
 
 //=============expiry==================
 
+int expiryValue(char *date) {
+
+    int y, m, d;
+
+    sscanf(date, "%d-%d-%d", &y, &m, &d);
+
+    return y * 10000 + m * 100 + d;
+}
+
+void swap(struct ExpiryNode *a,
+          struct ExpiryNode *b) {
+
+    struct ExpiryNode temp = *a;
+
+    *a = *b;
+
+    *b = temp;
+}
+
+void insertHeap(char *name,
+                char *expiry,
+                int qty) {
+
+    heapSize++;
+
+    int i = heapSize;
+
+    strcpy(heap[i].name, name);
+
+    strcpy(heap[i].expiry, expiry);
+
+    heap[i].quantity = qty;
+
+    // ===== MIN HEAP =====
+    while (i > 1 &&
+           expiryValue(heap[i].expiry) <
+           expiryValue(heap[i / 2].expiry)) {
+
+        swap(&heap[i], &heap[i / 2]);
+
+        i = i / 2;
+    }
+}
+
 int isExpiringSoon(char *expiry) {
     struct tm exp = {0};
     struct tm today_tm = {0};
@@ -193,45 +265,145 @@ int isExpiringSoon(char *expiry) {
     return (diff_days >= 0 && diff_days <= 30);
 }
 
-//=============get_alerts==============
+void buildExpiryHeap() {
 
-void getAlerts() {
     struct Medicine *temp = head;
 
-    printf("{\"expiry\": [");
+    while (temp != NULL) {
 
-    int first = 1;
-
-    while (temp) {
         if (isExpiringSoon(temp->expiry)) {
 
-            if (!first) printf(",");
-            first = 0;
-
-            printf("{\"name\":\"%s\",\"qty\":%d,\"expiry\":\"%s\"}",
-                   temp->name, temp->quantity, temp->expiry);
+            insertHeap(
+                temp->name,
+                temp->expiry,
+                temp->quantity
+            );
         }
+
         temp = temp->next;
     }
+}
 
-    printf("],\"lowstock\":[");
 
-    temp = head;
-    first = 1;
 
-    while (temp) {
+//=============get_alerts==============
+
+void swapStock(struct StockNode *a,
+               struct StockNode *b) {
+
+    struct StockNode temp = *a;
+
+    *a = *b;
+
+    *b = temp;
+}
+
+void insertStockHeap(char *name,
+                     int qty) {
+
+    stockHeapSize++;
+
+    int i = stockHeapSize;
+
+    strcpy(stockHeap[i].name, name);
+
+    stockHeap[i].quantity = qty;
+
+    // ===== MIN HEAP =====
+    while (i > 1 &&
+           stockHeap[i].quantity <
+           stockHeap[i / 2].quantity) {
+
+        swapStock(
+            &stockHeap[i],
+            &stockHeap[i / 2]
+        );
+
+        i = i / 2;
+    }
+}
+
+void buildStockHeap() {
+
+    struct Medicine *temp = head;
+
+    while (temp != NULL) {
+
         if (temp->quantity < 50) {
 
-            if (!first) printf(",");
-            first = 0;
-
-            printf("{\"name\":\"%s\",\"qty\":%d}",
-                   temp->name, temp->quantity);
+            insertStockHeap(
+                temp->name,
+                temp->quantity
+            );
         }
+
         temp = temp->next;
     }
+}
 
-    printf("]}");
+
+
+void getAlerts() {
+
+    // ===== RESET HEAPS =====
+    heapSize = 0;
+    stockHeapSize = 0;
+
+    // ===== BUILD HEAPS =====
+    buildExpiryHeap();
+
+    buildStockHeap();
+
+    // ===== START JSON =====
+    printf("{");
+
+    // ================= EXPIRY ALERTS =================
+    printf("\"expiry\":[");
+
+    for (int i = 1; i <= heapSize; i++) {
+
+        if (i > 1)
+            printf(",");
+
+        printf("{");
+
+        printf("\"name\":\"%s\",",
+               heap[i].name);
+
+        printf("\"qty\":%d,",
+               heap[i].quantity);
+
+        printf("\"expiry\":\"%s\"",
+               heap[i].expiry);
+
+        printf("}");
+    }
+
+    printf("],");
+
+    // ================= LOW STOCK ALERTS =================
+    printf("\"lowstock\":[");
+
+    for (int i = 1; i <= stockHeapSize; i++) {
+
+        if (i > 1)
+            printf(",");
+
+        printf("{");
+
+        printf("\"name\":\"%s\",",
+               stockHeap[i].name);
+
+        printf("\"qty\":%d",
+               stockHeap[i].quantity);
+
+        printf("}");
+    }
+
+    printf("]");
+
+    // ===== END JSON =====
+    printf("}");
 }
 
 //==============search=================
@@ -325,12 +497,14 @@ void saveCart() {
     fclose(fp);
 }
 
-//=============addtocart=============
+//===============ADD TO CART==================
 
 void addToCart(int id, int qty) {
+
     struct Medicine *temp = head;
 
     while (temp != NULL) {
+
         if (temp->id == id) {
 
             if (qty > temp->quantity) {
@@ -338,32 +512,34 @@ void addToCart(int id, int qty) {
                 return;
             }
 
-            struct CartItem *newItem = (struct CartItem*)malloc(sizeof(struct CartItem));
+            struct CartItem *newItem =
+            (struct CartItem*)malloc(sizeof(struct CartItem));
 
             newItem->id = temp->id;
-            strcpy(newItem->name, temp->name);
-            strcpy(newItem->bin, temp->bin);
-            newItem->price = temp->price;
-            newItem->qty = qty;
-            newItem->next = NULL;
 
-            if (cartHead == NULL)
-                cartHead = newItem;
-            else {
-                struct CartItem *t = cartHead;
-                while (t->next != NULL) t = t->next;
-                t->next = newItem;
-            }
+            strcpy(newItem->name, temp->name);
+
+            strcpy(newItem->bin, temp->bin);
+
+            newItem->price = temp->price;
+
+            newItem->qty = qty;
+
+            // ===== STACK PUSH =====
+            newItem->next = cartHead;
+
+            cartHead = newItem;
 
             printf("Added to cart");
+
             return;
         }
+
         temp = temp->next;
     }
 
     printf("Medicine not found");
 }
-
 //===========loadfromcart=============
 
 void loadCart() {
@@ -387,14 +563,10 @@ void loadCart() {
 
         newItem->next = NULL;
 
-        if (!cartHead)
-            cartHead = newItem;
-        else {
-            temp = cartHead;
-            while (temp->next) temp = temp->next;
-            temp->next = newItem;
+        newItem->next = cartHead;
+
+        cartHead = newItem;
         }
-    }
 
     fclose(fp);
 }
@@ -442,6 +614,35 @@ void getCartJSON() {
     printf("\"gst\":%.2f,", gst);
     printf("\"final\":%.2f", final);
     printf("}");
+}
+
+//==============pop======================
+
+void popCart() {
+
+    if (cartHead == NULL)
+        return;
+
+    struct CartItem *temp = cartHead;
+
+    cartHead = cartHead->next;
+
+    free(temp);
+}
+
+//============clear-stack================
+
+void clearCartStack() {
+
+    while (cartHead != NULL) {
+
+        popCart();
+    }
+
+    FILE *fp = fopen("cart.txt", "w");
+
+    if (fp != NULL)
+        fclose(fp);
 }
 
 //==============clear-cart===============
@@ -554,9 +755,8 @@ while (temp) {
 fclose(sales);
 
 
-    saveToFile();   // update stock
-    saveCart();     // persist cart
-
+    saveToFile();
+    clearCartStack();
     printf("Invoice Generated");
 }
 
@@ -702,6 +902,7 @@ void generateWeeklyReport() {
     fclose(report);
 
     printf("Weekly Report Generated");
+    
 }
 
 //==========monthly-report================

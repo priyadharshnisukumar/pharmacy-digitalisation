@@ -6,5 +6,7 @@ Medicine        Qty        Price      Total
 ------------------------------------------------
 Cold_Act        15         5.00       75.00     
 Paracetamol     10         20.00      200.00    
+Montec-LC       10         15.00      150.00    
+Paracetamol     10         20.00      200.00    
 
-Grand Total : 275.00
+Grand Total : 625.00
